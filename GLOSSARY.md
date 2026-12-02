@@ -1,0 +1,53 @@
+# Amber
+
+A tracker for the monthly shared Spotify playlist where two people each add one song a day.
+
+## Playlists
+
+**Month Playlist**:
+The shared Spotify playlist for one calendar month, named with its **Month Label**.
+_Avoid_: monthly, current playlist, folder
+
+**Month Label**:
+A month's three-letter English name, an apostrophe and the two-digit year, followed directly by one emoji, like `Dec '26🔥`.
+_Avoid_: title, playlist name
+
+## People and songs
+
+**Person**:
+One of the two people who add **Songs** to the **Month Playlist**. Anyone else who adds a song is ignored.
+_Avoid_: user, member, collaborator, partner
+
+**Song**:
+One entry in a **Month Playlist**, added by a **Person**. It counts toward that playlist's month whenever it was added.
+_Avoid_: track, item
+
+**Today's Song**:
+The **Song** a **Person** added most recently on today's date.
+_Avoid_: daily song, pick
+
+**Catch-up**:
+A **Song** added to make up for a day that was missed earlier.
+_Avoid_: late song, backfill
+
+## Progress
+
+**Expected Days**:
+How many **Songs** each **Person** should have: the days so far in the current month, or all of its days for a past month.
+_Avoid_: target, goal
+
+**Missing**:
+How far a **Person** is behind their **Expected Days**, never below zero.
+_Avoid_: owed, gap, debt
+
+**Completion**:
+How much of a **Month Playlist** is done, counting each **Person** up to their **Expected Days**. 100% means both are complete.
+_Avoid_: progress, score
+
+**Streak**:
+The number of days in a row, up to today, on which both **People** added a **Song**.
+_Avoid_: run, chain
+
+**Days Since**:
+How many days have passed since a **Person** last added a **Song**. Each **Person** has their own, shown when the **Streak** is broken.
+_Avoid_: gap, drought
