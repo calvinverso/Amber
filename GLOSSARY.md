@@ -9,7 +9,7 @@ The shared Spotify playlist for one calendar month, named with its **Month Label
 _Avoid_: monthly, current playlist, folder
 
 **Month Label**:
-A month's three-letter English name, an apostrophe and the two-digit year, followed directly by one emoji, like `Dec '26🔥`.
+A month's three-letter English name in any capitalization, a space, an apostrophe and the two-digit year, followed directly by one emoji, like `DEC '26🔥`.
 _Avoid_: title, playlist name
 
 ## People and songs
