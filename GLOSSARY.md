@@ -45,7 +45,7 @@ How much of a **Month Playlist** is done, counting each **Person** up to their *
 _Avoid_: progress, score
 
 **Streak**:
-The number of days in a row, up to today, on which both **People** added a **Song**.
+The number of days in a row on which both **People** added a **Song**, shared by both. Today joins the Streak once both have added, and can only break it if the day ends without both.
 _Avoid_: run, chain
 
 **Days Since**:
