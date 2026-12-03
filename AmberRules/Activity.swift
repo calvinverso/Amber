@@ -22,11 +22,11 @@ struct Activity: Hashable, Sendable {
         let bothAdded = daysAdded.dropFirst().reduce(daysAdded.first ?? []) { $0.intersection($1) }
 
         let today = calendar.startOfDay(for: now)
-        var day = bothAdded.contains(today) ? today : calendar.date(byAdding: .day, value: -1, to: today)!
+        var day: Date? = bothAdded.contains(today) ? today : calendar.date(byAdding: .day, value: -1, to: today)
         var streak = 0
-        while bothAdded.contains(day) {
+        while let current = day, bothAdded.contains(current) {
             streak += 1
-            day = calendar.date(byAdding: .day, value: -1, to: day)!
+            day = calendar.date(byAdding: .day, value: -1, to: current)
         }
         self.streak = streak
         self.people = zip(people, daysAdded).map { person, days in

@@ -9,7 +9,7 @@ struct Song: Hashable, Sendable {
 /// How one Person is doing in a Month Playlist.
 struct PersonTally: Hashable, Sendable {
     let person: String
-    let songs: Int
+    let songCount: Int
     let missing: Int
     /// The Song this Person added most recently today, if any.
     let todaysSong: Song?
@@ -31,12 +31,13 @@ struct MonthTally: Hashable, Sendable {
         self.people = people.map { person in
             let theirs = songs.filter { $0.addedBy == person }
             let today = theirs.filter { calendar.isDate($0.addedAt, inSameDayAs: now) }
-            return PersonTally(person: person, songs: theirs.count, missing: max(0, expectedDays - theirs.count),
+            return PersonTally(person: person, songCount: theirs.count, missing: max(0, expectedDays - theirs.count),
                                todaysSong: today.max { $0.addedAt < $1.addedAt },
                                catchUps: max(0, today.count - 1))
         }
-        let counted = self.people.map { min($0.songs, expectedDays) }.reduce(0, +)
-        completion = Double(counted) / Double(expectedDays * people.count)
+        let counted = self.people.map { min($0.songCount, expectedDays) }.reduce(0, +)
+        let possible = expectedDays * people.count
+        completion = possible > 0 ? Double(counted) / Double(possible) : 0
     }
 
     /// The days so far while `month` is the current month, or all of its days once it's over.
@@ -45,7 +46,9 @@ struct MonthTally: Hashable, Sendable {
         if today.year == month.year && today.month == month.month {
             return today.day ?? 0
         }
-        let firstDay = calendar.date(from: DateComponents(year: month.year, month: month.month, day: 1))!
-        return calendar.range(of: .day, in: .month, for: firstDay)!.count
+        guard let firstDay = calendar.date(from: DateComponents(year: month.year, month: month.month, day: 1)),
+              let days = calendar.range(of: .day, in: .month, for: firstDay)
+        else { return 0 }
+        return days.count
     }
 }

@@ -3,18 +3,14 @@ import Testing
 
 @Suite("Activity")
 struct ActivityTests {
-    /// Tests run on Mexico City time, so "today" never depends on the Mac running them.
-    let calendar: Calendar = {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "America/Mexico_City")!
-        return calendar
-    }()
+    let calendar = TestCalendar.mexicoCity
 
-    func date(_ day: Int, hour: Int = 12, month: Int = 12, year: Int = 2026) -> Date {
-        calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
+    /// A day in December 2026 unless `month` or `year` say otherwise.
+    func date(_ day: Int, hour: Int = 12, minute: Int = 0, month: Int = 12, year: Int = 2026) -> Date {
+        calendar.date(year, month, day, hour: hour, minute: minute)
     }
 
-    /// One song a day, on each of `days` in December, added by `person`.
+    /// One song a day, on each of `days` in `month` (December unless given), added by `person`.
     func songs(by person: String, on days: some Sequence<Int>, month: Int = 12) -> [Song] {
         days.map { Song(addedBy: person, addedAt: date($0, month: month)) }
     }
