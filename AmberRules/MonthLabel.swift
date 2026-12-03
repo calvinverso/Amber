@@ -1,11 +1,20 @@
-/// A calendar month, like December 2026.
-struct Month: Hashable, Sendable {
+import Foundation
+
+/// A calendar month, like December 2026. Earlier months sort first.
+struct Month: Hashable, Sendable, Comparable {
     let year: Int
     let month: Int
 
-    init(year: Int, month: Int) {
-        self.year = year
-        self.month = month
+    static func < (lhs: Month, rhs: Month) -> Bool {
+        (lhs.year, lhs.month) < (rhs.year, rhs.month)
+    }
+}
+
+// In an extension, so Swift still generates `Month(year:month:)` for us.
+extension Month {
+    /// The month that `date` falls in, in `calendar`'s time zone.
+    init(containing date: Date, calendar: Calendar) {
+        self.init(year: calendar.component(.year, from: date), month: calendar.component(.month, from: date))
     }
 }
 
