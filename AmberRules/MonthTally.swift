@@ -13,8 +13,8 @@ struct PersonTally: Hashable, Sendable {
     let missing: Int
     /// The Song this Person added most recently today, if any.
     let todaysSong: Song?
-    /// Songs this Person added today besides Today's Song.
-    let catchUps: Int
+    /// Extra Songs: songs this Person added today besides Today's Song.
+    let extraSongs: Int
 }
 
 /// Where a Month Playlist stands: Expected Days, and each Person's tally.
@@ -33,7 +33,7 @@ struct MonthTally: Hashable, Sendable {
             let today = theirs.filter { calendar.isDate($0.addedAt, inSameDayAs: now) }
             return PersonTally(person: person, songCount: theirs.count, missing: max(0, expectedDays - theirs.count),
                                todaysSong: today.max { $0.addedAt < $1.addedAt },
-                               catchUps: max(0, today.count - 1))
+                               extraSongs: max(0, today.count - 1))
         }
         let counted = self.people.map { min($0.songCount, expectedDays) }.reduce(0, +)
         let possible = expectedDays * people.count

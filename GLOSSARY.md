@@ -26,9 +26,9 @@ _Avoid_: track, item
 The **Song** a **Person** added most recently on today's date.
 _Avoid_: daily song, pick
 
-**Catch-up**:
-A **Song** added to make up for a day that was missed earlier.
-_Avoid_: late song, backfill
+**Extra Song**:
+A **Song** a **Person** added today besides **Today's Song**. Whether it makes up for a missed day isn't told apart yet.
+_Avoid_: catch-up (saved for when that is told apart), bonus, backfill
 
 ## Progress
 

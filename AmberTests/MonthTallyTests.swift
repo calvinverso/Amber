@@ -62,8 +62,8 @@ struct MonthTallyTests {
         #expect(tally.completion == 1)
     }
 
-    @Test("Today's Song is the latest one added today, and the rest today are Catch-ups")
-    func todaysSongAndCatchUps() {
+    @Test("Today's Song is the latest one added today, and the rest today are Extra Songs")
+    func todaysSongAndExtraSongs() {
         let latest = Song(addedBy: "ana", addedAt: date(10, hour: 18))
         let lastNight = Song(addedBy: "beto", addedAt: date(9, hour: 23).addingTimeInterval(59 * 60))
         let tally = MonthTally(
@@ -76,7 +76,7 @@ struct MonthTallyTests {
         )
 
         #expect(tally.people.map(\.todaysSong) == [latest, nil])
-        #expect(tally.people.map(\.catchUps) == [2, 0])
+        #expect(tally.people.map(\.extraSongs) == [2, 0])
     }
 
     @Test("On the first of the month, one song is expected")
