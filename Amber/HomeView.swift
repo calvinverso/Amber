@@ -7,6 +7,7 @@ struct HomeView: View {
     @Environment(\.openURL) private var openURL
     /// Ties the past playlists tile to the grid it zooms into.
     @Namespace private var zoom
+    @State private var isShowingSettings = false
 
     var body: some View {
         NavigationStack {
@@ -22,6 +23,16 @@ struct HomeView: View {
             .navigationTitle("Amber")
             .navigationBarTitleDisplayMode(.large)
             .background { AmberBackground() }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Settings", systemImage: "gearshape") {
+                        isShowingSettings = true
+                    }
+                }
+            }
+            .sheet(isPresented: $isShowingSettings) {
+                SettingsView(model: model)
+            }
         }
     }
 

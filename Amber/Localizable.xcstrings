@@ -41,6 +41,9 @@
     "Continue" : {
 
     },
+    "Listening partner" : {
+
+    },
     "Make this month's playlist in Spotify and name it like %@. Amber finds it by its name." : {
 
     },
@@ -56,7 +59,16 @@
     "Past playlists" : {
 
     },
+    "Settings" : {
+
+    },
     "Sign in with Spotify" : {
+
+    },
+    "Sign Out" : {
+
+    },
+    "Sign out of Spotify?" : {
 
     },
     "Streak broken" : {
@@ -66,6 +78,9 @@
 
     },
     "Their name" : {
+
+    },
+    "Their name shows next to their songs. It's kept on this phone only." : {
 
     },
     "Their name shows next to their songs. Spotify doesn't share it, so type it once here." : {
@@ -84,6 +99,9 @@
 
     },
     "Your earlier months show up here." : {
+
+    },
+    "Your listening partner's name stays on this phone." : {
 
     }
   },
