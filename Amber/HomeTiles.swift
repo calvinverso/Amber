@@ -23,29 +23,51 @@ struct MonthTile: View {
     }
 }
 
-/// One Person this month: their Songs, how many they're Missing, and Today's Song.
+/// One Person this month: Today's Song first, then their Songs and how many they're Missing.
 struct PersonTile: View {
     let name: String
     let tally: PersonTally
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: name)
-                .font(.title3.bold())
-            VStack(alignment: .leading, spacing: 2) {
-                Text("^[\(tally.songCount) song](inflect: true)")
-                    .font(.headline)
+            HStack(spacing: 10) {
+                InitialBadge(name: name)
+                Text(verbatim: name)
+                    .font(.title3.bold())
+            }
+            TodaysSongRow(song: tally.todaysSong, extraSongs: tally.extraSongs)
+            Group {
                 if tally.missing > 0 {
-                    Text("\(tally.missing) missing")
+                    Text("^[\(tally.songCount) song](inflect: true) added · \(tally.missing) missing")
                 } else {
-                    Text("Up to date")
+                    Text("^[\(tally.songCount) song](inflect: true) added · up to date")
                 }
             }
             .font(.subheadline)
-            TodaysSongRow(song: tally.todaysSong, extraSongs: tally.extraSongs)
         }
         .amberTile()
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A Person's initial in an amber circle, standing in for a photo: Spotify doesn't share
+/// the other Person's picture.
+struct InitialBadge: View {
+    let name: String
+
+    /// Grows with the text size, like the name beside it.
+    @ScaledMetric(relativeTo: .title3) private var size = 36.0
+
+    var body: some View {
+        Circle()
+            .fill(LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top))
+            .frame(width: size, height: size)
+            .overlay {
+                Text(verbatim: name.first.map { String($0).uppercased() } ?? "")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+            }
+            .accessibilityHidden(true)
     }
 }
 
@@ -55,7 +77,7 @@ struct TodaysSongRow: View {
     let extraSongs: Int
 
     /// Grows with the text size, like the title beside it.
-    @ScaledMetric(relativeTo: .body) private var artworkSize = 48.0
+    @ScaledMetric(relativeTo: .body) private var artworkSize = 64.0
 
     var body: some View {
         HStack(spacing: 12) {
@@ -68,11 +90,11 @@ struct TodaysSongRow: View {
                     Text(verbatim: song.artist)
                         .font(.subheadline)
                     if extraSongs > 0 {
-                        Text("+\(extraSongs) extra")
+                        Text("+\(extraSongs) more today")
                             .font(.subheadline)
                     }
                 } else {
-                    Text("Not yet today")
+                    Text("No song yet today")
                         .font(.body.weight(.semibold))
                 }
             }
