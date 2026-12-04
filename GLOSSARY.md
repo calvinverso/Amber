@@ -52,6 +52,18 @@ _Avoid_: run, chain
 How many days have passed since a **Person** last added a **Song**. Each **Person** has their own, shown when the **Streak** is broken.
 _Avoid_: gap, drought
 
+**Longest Streak**:
+The most days in a row both **People** ever added a **Song**, the running **Streak** included.
+_Avoid_: best streak, record
+
+**Complete Month**:
+A past **Month Playlist** at 100% **Completion**. This month's can't be one until it's over.
+_Avoid_: perfect month, finished month
+
+**Songs Together**:
+Every **Song** both **People** added to **Month Playlists**, **Extra Songs** included.
+_Avoid_: total, library
+
 ## Home
 
 **Month Summary**:

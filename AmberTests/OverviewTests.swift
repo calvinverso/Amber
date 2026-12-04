@@ -53,6 +53,39 @@ struct OverviewTests {
         #expect(overview.currentMonth?.tally.people.map(\.songCount) == [0, 0])
     }
 
+    @Test("A Complete Month is one that's over in which both People added every day")
+    func completeMonthsCountOnlyFinishedFullMonths() {
+        let october = Playlist(id: "oct", name: "OCT '26🍂")
+        let overview = Overview(
+            playlists: [october, november, december],
+            songs: [
+                "oct": songs(by: "ana", on: 1...31, month: 10) + songs(by: "beto", on: 1...31, month: 10),
+                "nov": songs(by: "ana", on: 1...30, month: 11) + songs(by: "beto", on: 1...28, month: 11),
+                // Up to date, but December isn't over, so it doesn't count yet.
+                "dec": songs(by: "ana", on: 1...10, month: 12) + songs(by: "beto", on: 1...10, month: 12),
+            ],
+            people: people, now: now, calendar: calendar
+        )
+
+        #expect(overview.completeMonths == 1)
+        #expect(overview.pastMonths.map(\.monthPlaylist.playlist) == [november, october])
+    }
+
+    @Test("Songs Together counts every Song both People added to Month Playlists")
+    func songsTogetherCountsOnlyThePeoplesSongsInMonthPlaylists() {
+        let overview = Overview(
+            playlists: [november, december, mixtape],
+            songs: [
+                "nov": songs(by: "ana", on: 1...30, month: 11) + songs(by: "beto", on: 1...28, month: 11),
+                "dec": songs(by: "ana", on: 1...10, month: 12) + songs(by: "carla", on: 1...2, month: 12),
+                "mix": songs(by: "beto", on: 1...5, month: 12),
+            ],
+            people: people, now: now, calendar: calendar
+        )
+
+        #expect(overview.songsTogether == 68)
+    }
+
     @Test("The Streak counts only Songs in Month Playlists")
     func streakIgnoresOtherPlaylists() {
         let overview = Overview(
