@@ -13,12 +13,7 @@ struct ContentView: View {
             case .namePrompt:
                 NamePromptView(save: model.saveOtherPersonName)
             case .home:
-                // Placeholder cards until Home arrives (VRS-673).
-                VStack(spacing: 16) {
-                    Text(verbatim: "DEC '26🔥").font(.largeTitle.bold()).amberCard()
-                    Text(verbatim: "12 of 14 songs").amberCard()
-                }
-                .padding()
+                HomeView(model: model)
             }
         }
     }
