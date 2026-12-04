@@ -49,8 +49,12 @@ struct SampleData {
         func song(_ person: String, day: Int, hour: Int) -> Song? {
             guard let date = calendar.date(byAdding: DateComponents(day: day - 1, hour: hour), to: monthStart)
             else { return nil }
-            // Nothing from later today: early in the morning, today's Songs land at `now`.
-            return Song(addedBy: person, addedAt: min(date, now))
+            // Nothing from later today: every Song from today is squeezed into the part of today
+            // that has passed, keeping their order, so Today's Song is still the latest one.
+            guard calendar.isDate(date, inSameDayAs: now) else { return Song(addedBy: person, addedAt: date) }
+            let startOfToday = calendar.startOfDay(for: now)
+            let squeezed = startOfToday.addingTimeInterval(now.timeIntervalSince(startOfToday) * Double(hour) / 24)
+            return Song(addedBy: person, addedAt: squeezed)
         }
 
         var songs: [Song] = []

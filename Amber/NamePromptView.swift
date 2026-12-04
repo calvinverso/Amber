@@ -38,7 +38,8 @@ struct NamePromptView: View {
                 .background(alignment: .leading) {
                     if name.isEmpty {
                         Text("Your baby")
-                            // Not `.secondary`, which goes dull on glass; this stays above 3:1.
+                            // Not `.secondary`, which goes dull on glass. Still dips below 3:1 in dark
+                            // mode when the blob's brightest red is behind the field (see below).
                             .foregroundStyle(Color.primary.opacity(0.6))
                             .accessibilityHidden(true)
                     }

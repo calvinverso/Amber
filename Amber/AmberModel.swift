@@ -22,7 +22,8 @@ final class AmberModel {
 
     /// The other Person's name. Spotify no longer shares other people's profiles, so it's
     /// typed once on each phone and kept on it.
-    var otherPersonName: String {
+    /// Set through `saveOtherPersonName(_:)`, which trims it.
+    private(set) var otherPersonName: String {
         didSet { defaults.set(otherPersonName, forKey: Self.otherPersonNameKey) }
     }
 
