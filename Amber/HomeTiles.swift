@@ -8,8 +8,9 @@ struct MonthTile: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("This month")
                 .font(.subheadline.weight(.semibold))
+            // A step below the large title, so the playlist doesn't outshine "Amber" above it.
             Text(verbatim: summary.monthPlaylist.playlist.name)
-                .font(.largeTitle.bold())
+                .font(.title.bold())
             Text(summary.tally.completion, format: .percent.precision(.fractionLength(0)))
                 .font(.title2.bold())
             ProgressView(value: summary.tally.completion)
