@@ -11,6 +11,7 @@
     ],
   },
   "files": [
+    { "path": "Amber.xctestplan" },
     { "kind": "folder", "path": "Amber", "target-membership": [ "Amber" ] },
     { "kind": "folder", "path": "AmberTests", "target-membership": [ "AmberTests" ] },
     { "kind": "folder", "path": "AmberRules", "target-membership": [ "Amber", "AmberTests" ] },

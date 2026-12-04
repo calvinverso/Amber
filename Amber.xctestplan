@@ -1,0 +1,31 @@
+{
+  "configurations" : [
+    {
+      "id" : "D4CDF3AB-0D4A-4231-82F7-A92A31E3DD14",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : false,
+    "performanceAntipatternCheckerEnabled" : true,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Amber.xcodeproj",
+      "identifier" : "000000000000000100000000",
+      "name" : "Amber"
+    },
+    "testInteropMode" : "complete"
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Amber.xcodeproj",
+        "identifier" : "3859773F30C10CB300CBCD4F",
+        "name" : "AmberTests"
+      }
+    }
+  ],
+  "version" : 1
+}
