@@ -1,0 +1,73 @@
+import Foundation
+
+/// Made-up playlists and Songs so every screen works before Spotify is connected.
+/// Built around `now`, so the current month always looks lived in.
+struct SampleData {
+    let me: Person
+    let otherPersonID: String
+    let playlists: [Playlist]
+    /// Songs by playlist ID, the shape Spotify hands them over in.
+    let songs: [String: [Song]]
+
+    /// `includesThisMonth: false` leaves out this month's playlist, for the "No playlist yet" state.
+    init(now: Date = .now, calendar: Calendar = .current, includesThisMonth: Bool = true) {
+        me = Person(id: "sample-me", name: "Calvin")
+        otherPersonID = "sample-other"
+        let thisMonth = calendar.dateInterval(of: .month, for: now)?.start ?? now
+
+        var playlists = [Playlist(id: "road-trip", name: "Road trip")]
+        var songs: [String: [Song]] = [:]
+        let emojis = ["🔥", "❤️", "🫶🏽", "✨"]
+        // This month, then the three before it, each with its own story.
+        for monthsAgo in 0...3 where includesThisMonth || monthsAgo > 0 {
+            guard let start = calendar.date(byAdding: .month, value: -monthsAgo, to: thisMonth) else { continue }
+            let id = "sample-\(monthsAgo)"
+            playlists.append(Playlist(id: id, name: Self.monthLabel(for: start, emoji: emojis[monthsAgo])))
+            songs[id] = Self.songs(monthStart: start, monthsAgo: monthsAgo, now: now, calendar: calendar,
+                                   me: me.id, other: otherPersonID)
+        }
+        self.playlists = playlists
+        self.songs = songs
+    }
+
+    /// Like `DEC '26🔥`.
+    private static func monthLabel(for date: Date, emoji: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "MMM ''yy"
+        return formatter.string(from: date).uppercased() + emoji
+    }
+
+    /// This month: I'm up to date with an Extra Song today; the other Person hasn't added
+    /// today yet, so the Streak still runs back through last month. Last month: both complete. Two months ago: the other
+    /// Person missed three days. Three months ago: both complete.
+    private static func songs(monthStart: Date, monthsAgo: Int, now: Date, calendar: Calendar,
+                              me: String, other: String) -> [Song] {
+        let daysInMonth = calendar.range(of: .day, in: .month, for: monthStart)?.count ?? 30
+        let lastDay = monthsAgo == 0 ? calendar.component(.day, from: now) : daysInMonth
+
+        func song(_ person: String, day: Int, hour: Int) -> Song? {
+            guard let date = calendar.date(byAdding: DateComponents(day: day - 1, hour: hour), to: monthStart)
+            else { return nil }
+            // Nothing from later today: early in the morning, today's Songs land at `now`.
+            return Song(addedBy: person, addedAt: min(date, now))
+        }
+
+        var songs: [Song] = []
+        for day in 1...lastDay {
+            songs += [song(me, day: day, hour: 9)].compactMap { $0 }
+            let otherSkips: Set<Int> = switch monthsAgo {
+            case 0: [lastDay]
+            case 2: [5, 12, 13]
+            default: []
+            }
+            if !otherSkips.contains(day) {
+                songs += [song(other, day: day, hour: 21)].compactMap { $0 }
+            }
+        }
+        if monthsAgo == 0 {
+            songs += [song(me, day: lastDay, hour: 8)].compactMap { $0 }
+        }
+        return songs
+    }
+}
