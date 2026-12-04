@@ -8,21 +8,10 @@ struct WelcomeView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var markSize = 96.0
 
     var body: some View {
-        // At least as tall as the screen, so the intro sits in the middle and the button at
-        // the bottom; at the largest text sizes the whole screen scrolls instead of overlapping.
-        GeometryReader { proxy in
-            ScrollView {
-                VStack(spacing: 24) {
-                    Spacer(minLength: 0)
-                    intro
-                    Spacer(minLength: 0)
-                    actions
-                }
-                .frame(maxWidth: 480)
-                .padding()
-                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
-            }
-            .scrollBounceBehavior(.basedOnSize)
+        OnboardingScreen {
+            intro
+        } actions: {
+            actions
         }
     }
 
