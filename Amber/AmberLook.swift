@@ -1,7 +1,11 @@
 import SwiftUI
 
-/// Amber's backdrop: a slow amber blob, royal red over black in dark mode and over warm
-/// cream in light mode. It holds the whole app; Liquid Glass cards float above it.
+/// Amber's backdrop: a glowing blob in the icon's colors, over black in dark mode and over
+/// white in light mode. It holds the whole app; Liquid Glass cards float above it.
+///
+/// The blob is three soft circles of color, blurred together, each drifting on its own slow
+/// wave, like a lava lamp. Their sizes come from the screen's shorter side, so they stay
+/// round on a tall phone, an unfolded Duo or in landscape.
 struct AmberBackground: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -10,34 +14,61 @@ struct AmberBackground: View {
         // The timeline pauses with Reduce Motion, which leaves the blob still.
         TimelineView(.animation(paused: reduceMotion)) { context in
             let time = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
-            MeshGradient(width: 3, height: 3, points: points(at: time), colors: colors)
+            GeometryReader { proxy in
+                let side = min(proxy.size.width, proxy.size.height)
+                ZStack {
+                    circle(palette.glow, diameter: side * 0.9, at: drift(time, speed: 0.35, x: 0.5, y: 0.45, by: 0.1), in: proxy.size)
+                    circle(palette.core, diameter: side * 0.7, at: drift(time, speed: 0.5, x: 0.45, y: 0.55, by: 0.15), in: proxy.size)
+                    circle(palette.touch, diameter: side * 0.45, at: drift(time, speed: 0.42, x: 0.6, y: 0.4, by: 0.18), in: proxy.size)
+                }
+                .blur(radius: side * 0.18)
+            }
+            .background(palette.edge)
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
     }
 
-    /// The 3×3 mesh. The corners stay put; the inner points drift on slow, out-of-step
-    /// waves, so the blob breathes without ever looping in an obvious way.
-    private func points(at time: TimeInterval) -> [SIMD2<Float>] {
-        func drift(_ speed: Double, _ amount: Float) -> Float {
-            Float(sin(time * speed)) * amount
-        }
-        return [
-            [0, 0], [0.5 + drift(0.11, 0.2), 0], [1, 0],
-            [0, 0.45 + drift(0.07, 0.15)], [0.5 + drift(0.09, 0.15), 0.5 + drift(0.13, 0.15)], [1, 0.55 + drift(0.08, 0.15)],
-            [0, 1], [0.5 + drift(0.06, 0.2), 1], [1, 1],
-        ]
+    private func circle(_ color: Color, diameter: CGFloat, at point: CGPoint, in size: CGSize) -> some View {
+        Circle()
+            .fill(color)
+            .frame(width: diameter, height: diameter)
+            .position(x: point.x * size.width, y: point.y * size.height)
     }
 
-    private var colors: [Color] {
-        let edge: Color = colorScheme == .dark ? .black : Color(red: 1, green: 0.95, blue: 0.92)
-        let glow: Color = colorScheme == .dark ? Color(red: 0.55, green: 0.04, blue: 0.08) : Color(red: 0.98, green: 0.72, blue: 0.68)
-        let core: Color = colorScheme == .dark ? Color(red: 0.85, green: 0.22, blue: 0.08) : Color(red: 0.95, green: 0.45, blue: 0.35)
-        return [
-            edge, glow, edge,
-            glow, core, edge,
-            edge, glow, edge,
-        ]
+    /// A point that wanders around (`x`, `y`), as fractions of the screen, by up to `by`.
+    /// Different speeds keep the circles out of step, so the blob never loops obviously.
+    private func drift(_ time: TimeInterval, speed: Double, x: Double, y: Double, by amount: Double) -> CGPoint {
+        CGPoint(x: x + sin(time * speed) * amount, y: y + cos(time * speed * 1.3) * amount)
+    }
+
+    private var palette: (edge: Color, glow: Color, core: Color, touch: Color) {
+        if colorScheme == .dark {
+            // The core is deepened a little so white text on it stays readable.
+            (.black, .amberCrimson, Color.amberEmber.mix(with: .black, by: 0.2), Color.amberHeart.opacity(0.35))
+        } else {
+            (.white, .amberHeart, Color.amberEmber.mix(with: .white, by: 0.35), Color.amberCrimson.opacity(0.25))
+        }
+    }
+}
+
+/// The app icon drawn in the app: the flame with the heart inside, on its white tile.
+/// Shapes and colors come from the asset catalog, copied from `AppIcon.icon`.
+struct AmberMark: View {
+    var body: some View {
+        ZStack {
+            Image(.flame)
+                .resizable()
+                .foregroundStyle(LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top))
+            Image(.heart)
+                .resizable()
+                .foregroundStyle(.amberHeart)
+        }
+        .scaledToFit()
+        // Same rounded-square shape as an icon on the Home Screen.
+        .background(.white, in: .rect(cornerRadius: 22, style: .continuous))
+        .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+        .accessibilityHidden(true)
     }
 }
 
@@ -50,26 +81,13 @@ extension View {
     }
 }
 
-#Preview("Dark") {
+#Preview {
     ZStack {
         AmberBackground()
         VStack(spacing: 16) {
-            Text("DEC '26🔥").font(.largeTitle.bold()).amberCard()
-            Text("12 of 14 songs").amberCard()
+            Text(verbatim: "DEC '26🔥").font(.largeTitle.bold()).amberCard()
+            Text(verbatim: "12 of 14 songs").amberCard()
         }
         .padding()
     }
-    .preferredColorScheme(.dark)
-}
-
-#Preview("Light") {
-    ZStack {
-        AmberBackground()
-        VStack(spacing: 16) {
-            Text("DEC '26🔥").font(.largeTitle.bold()).amberCard()
-            Text("12 of 14 songs").amberCard()
-        }
-        .padding()
-    }
-    .preferredColorScheme(.light)
 }
