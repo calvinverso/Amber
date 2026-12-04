@@ -5,6 +5,8 @@ struct HomeView: View {
     let model: AmberModel
 
     @Environment(\.openURL) private var openURL
+    /// Ties the past playlists tile to the grid it zooms into.
+    @Namespace private var zoom
 
     var body: some View {
         NavigationStack {
@@ -60,7 +62,17 @@ struct HomeView: View {
         StreakTile(activity: overview.activity) { id in
             model.name(for: id)
         }
-        PastPlaylistsTile(months: past)
+        // Tapping the tile zooms it open into the full grid; back shrinks the grid into it.
+        NavigationLink {
+            PastPlaylistsView(months: overview.months) { id in
+                model.name(for: id)
+            }
+            .navigationTransition(.zoom(sourceID: "pastPlaylists", in: zoom))
+        } label: {
+            PastPlaylistsTile(months: past)
+        }
+        .buttonStyle(.plain)
+        .matchedTransitionSource(id: "pastPlaylists", in: zoom)
     }
 
     /// This month's Month Label, as an example of what to name the playlist. Joined with a

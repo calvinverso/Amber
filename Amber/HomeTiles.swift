@@ -80,10 +80,11 @@ struct TodaysSongRow: View {
     }
 }
 
-/// A Song's album artwork as Spotify serves it: never cropped, covered or blurred, with
-/// Spotify's 4-point corners. Without artwork, an amber placeholder with a note.
+/// Artwork as Spotify serves it, for a Song or a playlist: never cropped, covered or blurred,
+/// with Spotify's 4-point corners. Without artwork, an amber placeholder with a symbol.
 struct Artwork: View {
     let url: URL?
+    var symbol = "music.note"
 
     var body: some View {
         Group {
@@ -104,9 +105,15 @@ struct Artwork: View {
     private var placeholder: some View {
         LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top)
             .overlay {
-                Image(systemName: "music.note")
-                    .font(.title3)
-                    .foregroundStyle(.white)
+                // The symbol is a share of the square, so a big cover gets a big symbol.
+                GeometryReader { proxy in
+                    Image(systemName: symbol)
+                        .resizable()
+                        .scaledToFit()
+                        .foregroundStyle(.white)
+                        .padding(proxy.size.width * 0.3)
+                        .frame(width: proxy.size.width, height: proxy.size.height)
+                }
             }
     }
 }
