@@ -30,15 +30,9 @@ struct WelcomeView: View {
 
     private var actions: some View {
         VStack(spacing: 12) {
-            Button {
+            AmberActionButton("Sign in with Spotify") {
                 signIn()
-            } label: {
-                Text("Sign in with Spotify")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.glassProminent)
-            .controlSize(.large)
 
             Text("Amber only reads your playlists. It never plays or changes them.")
                 .font(.footnote)

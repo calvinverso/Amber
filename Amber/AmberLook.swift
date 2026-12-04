@@ -78,6 +78,29 @@ struct AmberMark: View {
     }
 }
 
+/// The big glass button at the bottom of a screen: full width, large, in the accent color.
+struct AmberActionButton: View {
+    let title: LocalizedStringKey
+    let action: () -> Void
+
+    init(_ title: LocalizedStringKey, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    var body: some View {
+        Button {
+            action()
+        } label: {
+            Text(title)
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glassProminent)
+        .controlSize(.large)
+    }
+}
+
 extension View {
     /// Puts this content on one of Amber's Liquid Glass cards, filling the width it's given.
     func amberCard() -> some View {
@@ -93,6 +116,11 @@ extension View {
         VStack(spacing: 16) {
             Text(verbatim: "DEC '26🔥").font(.largeTitle.bold()).amberCard()
             Text(verbatim: "12 of 14 songs").amberCard()
+            // An empty action is enough for a preview. "Continue" is already in the String
+            // Catalog, so the preview doesn't add a new string.
+            AmberActionButton("Continue") {}
+            AmberActionButton("Continue") {}
+                .disabled(true)
         }
         .padding()
     }
