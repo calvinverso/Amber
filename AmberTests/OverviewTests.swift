@@ -3,9 +3,9 @@ import Testing
 
 @Suite("Overview")
 struct OverviewTests {
-    let calendar = TestCalendar.mexicoCity
+    let calendar = TestCalendar.amsterdam
     let people = ["ana", "beto"]
-    let now = TestCalendar.mexicoCity.date(2026, 12, 10)
+    let now = TestCalendar.amsterdam.date(2026, 12, 10)
 
     let december = Playlist(id: "dec", name: "DEC '26🔥")
     let november = Playlist(id: "nov", name: "NOV '26❤️")

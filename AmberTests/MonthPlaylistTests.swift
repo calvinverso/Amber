@@ -3,7 +3,7 @@ import Testing
 
 @Suite("Month Playlist")
 struct MonthPlaylistTests {
-    let calendar = TestCalendar.mexicoCity
+    let calendar = TestCalendar.amsterdam
 
     @Test("Month Playlists come newest first, without other playlists or future months")
     func newestFirstWithoutOthersOrFuture() {

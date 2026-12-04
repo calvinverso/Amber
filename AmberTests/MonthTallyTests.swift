@@ -3,7 +3,7 @@ import Testing
 
 @Suite("Month Tally")
 struct MonthTallyTests {
-    let calendar = TestCalendar.mexicoCity
+    let calendar = TestCalendar.amsterdam
 
     let december = Month(year: 2026, month: 12)
 
