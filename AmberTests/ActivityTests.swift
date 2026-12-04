@@ -3,7 +3,7 @@ import Testing
 
 @Suite("Activity")
 struct ActivityTests {
-    let calendar = TestCalendar.mexicoCity
+    let calendar = TestCalendar.amsterdam
 
     /// A day in December 2026 unless `month` or `year` say otherwise.
     func date(_ day: Int, hour: Int = 12, minute: Int = 0, month: Int = 12, year: Int = 2026) -> Date {

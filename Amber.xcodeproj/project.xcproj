@@ -11,6 +11,7 @@
     ],
   },
   "files": [
+    { "path": "Amber.xctestplan" },
     { "kind": "folder", "path": "Amber", "target-membership": [ "Amber" ] },
     { "kind": "folder", "path": "AmberTests", "target-membership": [ "AmberTests" ] },
     { "kind": "folder", "path": "AmberRules", "target-membership": [ "Amber", "AmberTests" ] },
@@ -36,6 +37,7 @@
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "ATNS2Q52SP",

@@ -1,0 +1,33 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Amber" : {
+
+    },
+    "Amber only reads your playlists. It never plays or changes them." : {
+
+    },
+    "Continue" : {
+
+    },
+    "Sign in with Spotify" : {
+
+    },
+    "Tend the flame by expressing your emotions through a single song per day" : {
+
+    },
+    "Their name" : {
+
+    },
+    "Their name shows next to their songs. Spotify doesn't share it, so type it once here." : {
+
+    },
+    "Who's your listening partner?" : {
+
+    },
+    "Your baby" : {
+
+    }
+  },
+  "version" : "1.0"
+}

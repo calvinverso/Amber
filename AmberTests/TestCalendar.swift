@@ -2,9 +2,9 @@ import Foundation
 
 /// The calendar every test runs on, so "today" never depends on the Mac running the tests.
 enum TestCalendar {
-    static let mexicoCity: Calendar = {
+    static let amsterdam: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "America/Mexico_City")!
+        calendar.timeZone = TimeZone(identifier: "Europe/Amsterdam")!
         return calendar
     }()
 }
