@@ -65,8 +65,14 @@ struct AmberMark: View {
                 .foregroundStyle(.amberHeart)
         }
         .scaledToFit()
-        // Same rounded-square shape as an icon on the Home Screen.
-        .background(.white, in: .rect(cornerRadius: 22, style: .continuous))
+        // Same rounded-square shape as an icon on the Home Screen. The corner is a share of the
+        // tile's width, so the shape holds when the tile grows with the text size.
+        .background {
+            GeometryReader { proxy in
+                RoundedRectangle(cornerRadius: proxy.size.width * 0.225, style: .continuous)
+                    .fill(.white)
+            }
+        }
         .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
         .accessibilityHidden(true)
     }
