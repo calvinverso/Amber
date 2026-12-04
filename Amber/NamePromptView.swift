@@ -24,7 +24,7 @@ struct NamePromptView: View {
 
     private var question: some View {
         VStack(spacing: 16) {
-            Text("Who's in it with you?")
+            Text("Who's your listening partner?")
                 .font(.largeTitle.bold())
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
@@ -32,14 +32,28 @@ struct NamePromptView: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
 
-            TextField("Their name", text: $name, prompt: Text("your baby"))
+            // Our own placeholder: the field draws its built-in one in a gray too faint to read,
+            // whatever color it's given. VoiceOver reads the field's label, "Their name", instead.
+            TextField("Their name", text: $name, prompt: Text(verbatim: ""))
+                .background(alignment: .leading) {
+                    if name.isEmpty {
+                        Text("Your baby")
+                            // Not `.secondary`, which goes dull on glass; this stays above 3:1.
+                            .foregroundStyle(Color.primary.opacity(0.6))
+                            .accessibilityHidden(true)
+                    }
+                }
                 .font(.title3)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
                 .submitLabel(.continue)
                 .focused($isFieldFocused)
                 .onSubmit { saveIfNamed() }
+                // The cursor follows the text color; crimson vanishes on the glass.
+                .tint(.primary)
                 .padding()
+                // Clear glass on purpose (Calvin). In dark mode the placeholder can dip below 3:1
+                // when the blob's brightest red drifts behind it; accepted for now, see VRS-669.
                 .glassEffect(.regular, in: .rect(cornerRadius: 16))
         }
     }

@@ -42,7 +42,7 @@ struct WelcomeView: View {
 
             Text("Amber only reads your playlists. It never plays or changes them.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                // Full-strength color on purpose: `.secondary` fades too far over the blob.
                 .multilineTextAlignment(.center)
         }
     }
