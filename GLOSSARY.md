@@ -51,3 +51,13 @@ _Avoid_: run, chain
 **Days Since**:
 How many days have passed since a **Person** last added a **Song**. Each **Person** has their own, shown when the **Streak** is broken.
 _Avoid_: gap, drought
+
+## Home
+
+**Month Summary**:
+One **Month Playlist** with where it stands: its **Expected Days**, each **Person**'s **Songs** and **Missing**, and its **Completion**.
+_Avoid_: card, tile, row
+
+**Overview**:
+Everything Home shows at once: a **Month Summary** for every **Month Playlist**, newest first, this month's if it exists yet, and the **Streak** with each **Person**'s **Days Since**.
+_Avoid_: dashboard, stats
