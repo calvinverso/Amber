@@ -1,0 +1,198 @@
+import SwiftUI
+
+/// This month's Month Playlist: its name, its Completion and how far into the month it is.
+struct MonthTile: View {
+    let summary: MonthSummary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("This month")
+                .font(.subheadline.weight(.semibold))
+            Text(verbatim: summary.monthPlaylist.playlist.name)
+                .font(.largeTitle.bold())
+            Text(summary.tally.completion, format: .percent.precision(.fractionLength(0)))
+                .font(.title2.bold())
+            ProgressView(value: summary.tally.completion)
+                .accessibilityHidden(true)
+            Text("^[\(summary.tally.expectedDays) day](inflect: true) so far")
+                .font(.subheadline)
+        }
+        .amberTile()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One Person this month: their Songs, how many they're Missing, and Today's Song.
+struct PersonTile: View {
+    let name: String
+    let tally: PersonTally
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: name)
+                .font(.title3.bold())
+            VStack(alignment: .leading, spacing: 2) {
+                Text("^[\(tally.songCount) song](inflect: true)")
+                    .font(.headline)
+                if tally.missing > 0 {
+                    Text("\(tally.missing) missing")
+                } else {
+                    Text("Up to date")
+                }
+            }
+            .font(.subheadline)
+            TodaysSongRow(song: tally.todaysSong, extraSongs: tally.extraSongs)
+        }
+        .amberTile()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Today's Song with its cover, or a note that there isn't one yet.
+struct TodaysSongRow: View {
+    let song: Song?
+    let extraSongs: Int
+
+    /// Grows with the text size, like the title beside it.
+    @ScaledMetric(relativeTo: .body) private var artworkSize = 48.0
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Artwork(url: song?.artworkURL)
+                .frame(width: artworkSize, height: artworkSize)
+            VStack(alignment: .leading, spacing: 2) {
+                if let song {
+                    Text(verbatim: song.title)
+                        .font(.body.weight(.semibold))
+                    Text(verbatim: song.artist)
+                        .font(.subheadline)
+                    if extraSongs > 0 {
+                        Text("+\(extraSongs) extra")
+                            .font(.subheadline)
+                    }
+                } else {
+                    Text("Not yet today")
+                        .font(.body.weight(.semibold))
+                }
+            }
+            .lineLimit(2)
+        }
+    }
+}
+
+/// A Song's album artwork as Spotify serves it: never cropped, covered or blurred, with
+/// Spotify's 4-point corners. Without artwork, an amber placeholder with a note.
+struct Artwork: View {
+    let url: URL?
+
+    var body: some View {
+        Group {
+            if let url {
+                AsyncImage(url: url) { image in
+                    image.resizable().aspectRatio(contentMode: .fit)
+                } placeholder: {
+                    placeholder
+                }
+            } else {
+                placeholder
+            }
+        }
+        .clipShape(.rect(cornerRadius: 4))
+        .accessibilityHidden(true)
+    }
+
+    private var placeholder: some View {
+        LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top)
+            .overlay {
+                Image(systemName: "music.note")
+                    .font(.title3)
+                    .foregroundStyle(.white)
+            }
+    }
+}
+
+/// The Streak, or each Person's Days Since once it's broken.
+struct StreakTile: View {
+    let activity: Activity
+    let name: (String) -> String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if activity.streak > 0 {
+                Text(verbatim: "🔥 \(activity.streak)")
+                    .font(.largeTitle.bold())
+                Text("^[\(activity.streak) day](inflect: true) in a row you both added one")
+                    .font(.subheadline)
+            } else {
+                Text("Streak broken")
+                    .font(.title3.bold())
+                ForEach(activity.people, id: \.person) { person in
+                    if let days = person.daysSince {
+                        Text("\(name(person.person)): ^[\(days) day](inflect: true) since")
+                    } else {
+                        Text("\(name(person.person)): no songs yet")
+                    }
+                }
+                .font(.subheadline)
+            }
+        }
+        .amberTile()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The Month Playlists before this one, newest first.
+struct PastPlaylistsTile: View {
+    let months: [MonthSummary]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Past playlists")
+                .font(.title3.bold())
+            if months.isEmpty {
+                Text("Your earlier months show up here.")
+                    .font(.subheadline)
+            } else {
+                ForEach(months.prefix(3)) { month in
+                    HStack {
+                        Text(verbatim: month.monthPlaylist.playlist.name)
+                        Spacer()
+                        Text(month.tally.completion, format: .percent.precision(.fractionLength(0)))
+                            .monospacedDigit()
+                    }
+                }
+                .font(.subheadline)
+            }
+        }
+        .amberTile()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Shown while this month has no Month Playlist yet: how to make one, and Spotify.
+struct NoPlaylistTile: View {
+    let example: String
+    let openSpotify: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("No playlist yet")
+                .font(.title2.bold())
+            Text("Make this month's playlist in Spotify and name it like \(example). Amber finds it by its name.")
+                .font(.subheadline)
+            AmberActionButton("Open Spotify") {
+                openSpotify()
+            }
+        }
+        .amberTile()
+    }
+}
+
+extension View {
+    /// A Home tile: an Amber card that fills the height its row gives it, so tiles side by
+    /// side line up.
+    func amberTile() -> some View {
+        frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .amberCard()
+    }
+}

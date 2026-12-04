@@ -1,6 +1,34 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@: ^[%lld day](inflect: true) since" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: ^[%2$lld day](inflect: true) since"
+          }
+        }
+      }
+    },
+    "%@: no songs yet" : {
+
+    },
+    "%lld missing" : {
+
+    },
+    "^[%lld day](inflect: true) in a row you both added one" : {
+
+    },
+    "^[%lld day](inflect: true) so far" : {
+
+    },
+    "^[%lld song](inflect: true)" : {
+
+    },
+    "+%lld extra" : {
+
+    },
     "Amber" : {
 
     },
@@ -10,7 +38,25 @@
     "Continue" : {
 
     },
+    "Make this month's playlist in Spotify and name it like %@. Amber finds it by its name." : {
+
+    },
+    "No playlist yet" : {
+
+    },
+    "Not yet today" : {
+
+    },
+    "Open Spotify" : {
+
+    },
+    "Past playlists" : {
+
+    },
     "Sign in with Spotify" : {
+
+    },
+    "Streak broken" : {
 
     },
     "Tend the flame by expressing your emotions through a single song per day" : {
@@ -22,10 +68,19 @@
     "Their name shows next to their songs. Spotify doesn't share it, so type it once here." : {
 
     },
+    "This month" : {
+
+    },
+    "Up to date" : {
+
+    },
     "Who's your listening partner?" : {
 
     },
     "Your baby" : {
+
+    },
+    "Your earlier months show up here." : {
 
     }
   },
