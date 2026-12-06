@@ -22,7 +22,8 @@ struct SampleData {
         for monthsAgo in 0...3 where includesThisMonth || monthsAgo > 0 {
             guard let start = calendar.date(byAdding: .month, value: -monthsAgo, to: thisMonth) else { continue }
             let id = "sample-\(monthsAgo)"
-            playlists.append(Playlist(id: id, name: Self.monthLabel(for: start, emoji: emojis[monthsAgo])))
+            let name = Self.monthLabel(for: start, emoji: emojis[monthsAgo], calendar: calendar)
+            playlists.append(Playlist(id: id, name: name))
             songs[id] = Self.songs(monthStart: start, monthsAgo: monthsAgo, now: now, calendar: calendar,
                                    me: me.id, other: otherPersonID)
         }
@@ -31,9 +32,11 @@ struct SampleData {
     }
 
     /// Like `DEC '26🔥`.
-    private static func monthLabel(for date: Date, emoji: String) -> String {
+    private static func monthLabel(for date: Date, emoji: String, calendar: Calendar) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
+        // The month starts are in `calendar`'s time zone; elsewhere they can fall in the month before.
+        formatter.timeZone = calendar.timeZone
         formatter.dateFormat = "MMM ''yy"
         return formatter.string(from: date).uppercased() + emoji
     }
