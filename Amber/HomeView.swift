@@ -171,6 +171,7 @@ struct HomeView: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityHint(Text("Opens all past playlists"))
     }
 
     /// This month's Month Label, as an example of what to name the playlist. Joined with a

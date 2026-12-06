@@ -11,7 +11,7 @@ struct MonthTile: View {
             // A step below the large title, so the playlist doesn't outshine "Amber" above it.
             Text(verbatim: summary.monthPlaylist.playlist.name)
                 .font(.title.bold())
-            Text(summary.tally.completion, format: .percent.precision(.fractionLength(0)))
+            CompletionText(completion: summary.tally.completion)
                 .font(.title2.bold())
             ProgressView(value: summary.tally.completion)
                 .accessibilityHidden(true)
@@ -20,6 +20,17 @@ struct MonthTile: View {
         }
         .amberTile()
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A Completion as a whole percentage. VoiceOver hears "92% complete": on screen the bar or the
+/// card around it says what the number is, but a bare "92%" read aloud doesn't.
+struct CompletionText: View {
+    let completion: Double
+
+    var body: some View {
+        Text(completion, format: .percent.precision(.fractionLength(0)))
+            .accessibilityLabel(Text("\(completion, format: .percent.precision(.fractionLength(0))) complete"))
     }
 }
 
@@ -311,7 +322,7 @@ struct PastPlaylistsTile: View {
                                 .aspectRatio(1, contentMode: .fit)
                             Text(verbatim: month.monthPlaylist.playlist.name)
                                 .font(.subheadline.weight(.semibold))
-                            Text(month.tally.completion, format: .percent.precision(.fractionLength(0)))
+                            CompletionText(completion: month.tally.completion)
                                 .font(.subheadline)
                                 .monospacedDigit()
                         }

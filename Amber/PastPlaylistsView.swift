@@ -47,7 +47,7 @@ private struct MonthCell: View {
                 }
                 Text(verbatim: month.monthPlaylist.playlist.name)
                     .font(.title3.bold())
-                Text(month.tally.completion, format: .percent.precision(.fractionLength(0)))
+                CompletionText(completion: month.tally.completion)
                     .font(.headline)
                     .monospacedDigit()
             }

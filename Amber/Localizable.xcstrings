@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ complete" : {
+
+    },
     "%@: ^[%lld day](inflect: true) since" : {
       "localizations" : {
         "en" : {
@@ -86,6 +89,9 @@
 
     },
     "Open Spotify" : {
+
+    },
+    "Opens all past playlists" : {
 
     },
     "Past Playlists" : {
