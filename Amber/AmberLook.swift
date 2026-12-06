@@ -60,7 +60,7 @@ struct AmberMark: View {
         ZStack {
             Image(.flame)
                 .resizable()
-                .foregroundStyle(LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top))
+                .foregroundStyle(LinearGradient.amberFlame)
             Image(.heart)
                 .resizable()
                 .foregroundStyle(.amberHeart)
@@ -100,6 +100,11 @@ struct AmberActionButton: View {
         .buttonStyle(.glassProminent)
         .controlSize(.large)
     }
+}
+
+extension LinearGradient {
+    /// The app icon's flame: ember at the bottom rising to crimson at the top.
+    static let amberFlame = LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top)
 }
 
 extension View {

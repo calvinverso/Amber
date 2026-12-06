@@ -71,7 +71,7 @@ struct InitialBadge: View {
 
     var body: some View {
         Circle()
-            .fill(LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top))
+            .fill(LinearGradient.amberFlame)
             .frame(width: size, height: size)
             .overlay {
                 Text(verbatim: name.first.map { String($0).uppercased() } ?? "")
@@ -143,7 +143,7 @@ struct Artwork: View {
     }
 
     private var placeholder: some View {
-        LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top)
+        LinearGradient.amberFlame
             .overlay {
                 // The symbol is a share of the square, so a big cover gets a big symbol.
                 GeometryReader { proxy in
@@ -264,7 +264,7 @@ private struct AmberGlyph: ViewModifier {
     func body(content: Content) -> some View {
         let usesFlame = (colorScheme == .dark) == inner
         content.foregroundStyle(usesFlame
-            ? AnyShapeStyle(LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top))
+            ? AnyShapeStyle(LinearGradient.amberFlame)
             : AnyShapeStyle(Color.amberHeart))
     }
 }
