@@ -15,7 +15,7 @@ _Avoid_: title, playlist name
 ## People and songs
 
 **Person**:
-One of the two people who add **Songs** to the **Month Playlist**. Anyone else who adds a song is ignored.
+One of the two people who add **Songs** to the **Month Playlist**. Anyone else who adds a song is ignored. The app itself calls the other Person "your listening partner"; the words to avoid apply to code, docs, cards and commits, not to what the app says.
 _Avoid_: user, member, collaborator, partner
 
 **Song**:

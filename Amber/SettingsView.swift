@@ -28,7 +28,7 @@ struct SettingsView: View {
                         .submitLabel(.done)
                         .onSubmit { saveIfNamed() }
                 } header: {
-                    Text("Their Name")
+                    Text("Listening partner")
                 } footer: {
                     Text("Their name shows next to their songs. It's kept on this phone only.")
                 }
@@ -44,7 +44,7 @@ struct SettingsView: View {
                             model.signOut()
                         }
                     } message: {
-                        Text("Their name stays on this phone.")
+                        Text("Your listening partner's name stays on this phone.")
                     }
                 }
             }
