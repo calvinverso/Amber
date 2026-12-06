@@ -292,6 +292,20 @@ struct SpotifyWebAPITests {
         #expect(!api.isSignedIn)
     }
 
+    @Test("Any other token failure is a plain failure and keeps the sign-in")
+    func tokenFailureKeepsSignIn() async {
+        let store = MemoryTokenStore(SpotifyTokens(accessToken: "old", refreshToken: "refresh",
+                                                   expiresAt: now.addingTimeInterval(-1)))
+        let api = api(store)
+        server.queue(FakeServer.Reply(status: 400, body: #"{"error":"invalid_request"}"#))
+
+        await #expect(throws: SpotifyError.failed) {
+            _ = try await api.me()
+        }
+        #expect(store.tokens != nil)
+        #expect(api.isSignedIn)
+    }
+
     @Test("Signing out forgets the tokens")
     func signOut() {
         let store = MemoryTokenStore(fresh)

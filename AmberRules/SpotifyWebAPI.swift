@@ -127,8 +127,9 @@ final class SpotifyWebAPI: Spotify {
 
         let (data, response) = try await sendOrFail(request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        // 400 is how Spotify turns down a refresh token that no longer works.
-        if status == 400 || status == 401 {
+        // invalid_grant is how Spotify turns down a refresh token that no longer works. Anything
+        // else might pass, so the sign-in is kept.
+        if status == 400, (try? JSONDecoder().decode(TokenError.self, from: data))?.error == "invalid_grant" {
             signOut()
             throw SpotifyError.signedOut
         }
@@ -258,6 +259,10 @@ final class SpotifyWebAPI: Spotify {
 // MARK: - Spotify's JSON
 
 // Named exactly as Spotify names them, so they decode without key mapping.
+
+private struct TokenError: Decodable {
+    let error: String
+}
 
 private struct TokenReply: Decodable {
     let access_token: String
