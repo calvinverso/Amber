@@ -104,6 +104,9 @@ struct TodaysSongRow: View {
                 if let song {
                     Text(verbatim: song.title)
                         .font(.body.weight(.semibold))
+                        // On screen the "Songs of the Day" heading says what this is; VoiceOver
+                        // reads the card on its own, so it says it here.
+                        .accessibilityLabel(Text("Song of the day, \(song.title)"))
                     Text(verbatim: song.artist)
                         .font(.subheadline)
                     if extraSongs > 0 {
