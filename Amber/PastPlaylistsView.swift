@@ -93,7 +93,9 @@ private struct MonthCell: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 2)
-                .background(LinearGradient.amberFlame, in: .capsule)
+                // Solid crimson, not the flame gradient: white small text measures 5.8:1 on
+                // crimson but only 3.9:1 on the gradient's ember end (contrast audit).
+                .background(Color.amberCrimson, in: .capsule)
         }
     }
 
