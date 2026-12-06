@@ -355,15 +355,16 @@ struct PastPlaylistsTile: View {
                         }
                     }
                     if remaining > 0 {
-                        // The rest, as a count where the sixth cover would be.
-                        LinearGradient.amberFlame
-                            .aspectRatio(1, contentMode: .fit)
-                            .clipShape(.rect(cornerRadius: 4))
+                        // The rest, as a count where the sixth cover would be: a quiet circle, so
+                        // it doesn't compete with the covers.
+                        Circle()
+                            .fill(Color.primary.opacity(0.08))
                             .overlay {
                                 Text("+\(remaining)")
-                                    .font(.title.bold())
-                                    .foregroundStyle(.white)
+                                    .font(.title2.bold())
                             }
+                            .padding(12)
+                            .aspectRatio(1, contentMode: .fit)
                     }
                 }
             }
