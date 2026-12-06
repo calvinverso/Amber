@@ -357,14 +357,21 @@ struct PastPlaylistsTile: View {
                     if remaining > 0 {
                         // The rest, as a count where the sixth cover would be: a quiet circle, so
                         // it doesn't compete with the covers.
-                        Circle()
-                            .fill(Color.primary.opacity(0.08))
-                            .overlay {
-                                Text("+\(remaining)")
-                                    .font(.title2.bold())
-                            }
-                            .padding(12)
+                        // Half as wide as a cover, centered in the space one takes.
+                        Color.clear
                             .aspectRatio(1, contentMode: .fit)
+                            .overlay {
+                                GeometryReader { proxy in
+                                    Circle()
+                                        .fill(Color.primary.opacity(0.08))
+                                        .overlay {
+                                            Text("+\(remaining)")
+                                                .font(.headline)
+                                        }
+                                        .frame(width: proxy.size.width / 2, height: proxy.size.width / 2)
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                }
+                            }
                     }
                 }
             }
