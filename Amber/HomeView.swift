@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Home: this month's playlist, the two People and the Streak, in one scrolling bento.
+/// Home: this month's playlist and the two People, then what they've done together, in a
+/// scrolling bento.
 struct HomeView: View {
     let model: AmberModel
 
@@ -11,12 +12,9 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            GeometryReader { proxy in
                 if let overview = model.overview {
-                    bento(overview)
-                        .frame(maxWidth: 720)
-                        .padding()
-                        .frame(maxWidth: .infinity)
+                    bento(overview, in: proxy)
                 }
             }
             // The large title shrinks into the bar as Home scrolls.
@@ -36,26 +34,79 @@ struct HomeView: View {
         }
     }
 
-    private func bento(_ overview: Overview) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if let current = overview.currentMonth {
-                MonthTile(summary: current)
-                SectionHeading("Songs of the Day")
-                // Side by side when they fit, stacked on narrow screens and at large text sizes.
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 16) { personTiles(current) }
-                        .fixedSize(horizontal: false, vertical: true)
-                    VStack(spacing: 16) { personTiles(current) }
+    /// One scrolling bento, or two when iPhone Duo is partially open: this month on one side of
+    /// the fold, the stats and past playlists on the other. Scroll views don't split around the
+    /// fold on their own, so Home reads it (the fold is a `.division` reserved region, active
+    /// only while the device is partially open).
+    @ViewBuilder
+    private func bento(_ overview: Overview, in proxy: GeometryProxy) -> some View {
+        if let fold = proxy.reservedRegions(kind: .division).first?.frame {
+            if fold.height > fold.width {
+                // Folded like a book: the fold runs down the middle, so the halves sit side by side.
+                HStack(spacing: 0) {
+                    pane { thisMonth(overview) }
+                        .frame(width: fold.minX)
+                    Color.clear
+                        .frame(width: fold.width)
+                    pane { together(overview) }
+                        .frame(width: proxy.size.width - fold.maxX)
                 }
             } else {
-                NoPlaylistTile(example: thisMonthsLabel) {
-                    openSpotify()
+                // Folded like a laptop: the fold runs across, so the halves stack.
+                VStack(spacing: 0) {
+                    pane { thisMonth(overview) }
+                        .frame(height: fold.minY)
+                    Color.clear
+                        .frame(height: fold.height)
+                    pane { together(overview) }
+                        .frame(height: proxy.size.height - fold.maxY)
                 }
             }
-            SectionHeading("Together")
-            stats(overview)
-            pastPlaylists(overview)
+        } else {
+            pane {
+                thisMonth(overview)
+                together(overview)
+            }
         }
+    }
+
+    /// A scrolling column of tiles, no wider than reads well.
+    private func pane(@ViewBuilder content: () -> some View) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                content()
+            }
+            .frame(maxWidth: 720)
+            .padding()
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// This month's Month Playlist and each Person's Today's Song.
+    @ViewBuilder
+    private func thisMonth(_ overview: Overview) -> some View {
+        if let current = overview.currentMonth {
+            MonthTile(summary: current)
+            SectionHeading("Songs of the Day")
+            // Side by side when they fit, stacked on narrow screens and at large text sizes.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 16) { personTiles(current) }
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 16) { personTiles(current) }
+            }
+        } else {
+            NoPlaylistTile(example: thisMonthsLabel) {
+                openSpotify()
+            }
+        }
+    }
+
+    /// What the two People have done together: the stats, then the past playlists.
+    @ViewBuilder
+    private func together(_ overview: Overview) -> some View {
+        SectionHeading("Together")
+        stats(overview)
+        pastPlaylists(overview)
     }
 
     @ViewBuilder
