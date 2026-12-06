@@ -138,6 +138,7 @@ struct HomeView: View {
         ForEach(current.tally.people, id: \.person) { tally in
             PersonTile(name: model.name(for: tally.person),
                        imageURL: model.people.first { $0.id == tally.person }?.imageURL, tally: tally)
+                .opensInSpotify(tally.todaysSong?.link)
         }
     }
 
