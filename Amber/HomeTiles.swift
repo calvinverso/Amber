@@ -118,7 +118,7 @@ struct TodaysSongRow: View {
                         .font(.body.weight(.semibold))
                 }
             }
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            // No line limit: Spotify asks that titles can be read in full.
         }
     }
 }
@@ -354,6 +354,74 @@ struct NoPlaylistTile: View {
             }
         }
         .amberTile()
+    }
+}
+
+/// Credits Spotify for the songs and covers with its full logo, as Spotify requires, and
+/// links back to it.
+struct SpotifyAttribution: View {
+    @Environment(\.openURL) private var openURL
+    /// At least 70 points wide, as Spotify asks; grows with the text size.
+    @ScaledMetric(relativeTo: .footnote) private var logoHeight = 24.0
+
+    var body: some View {
+        Button {
+            openURL.openSpotify()
+        } label: {
+            VStack(spacing: 8) {
+                // Black on light, white on dark: Spotify's green logo is only for black or white.
+                Image(.spotifyLogo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: logoHeight)
+                    .accessibilityHidden(true)
+                Text("Open Spotify")
+                    .font(.footnote.weight(.semibold))
+            }
+            // Clear space of half the logo's height on every side.
+            .padding(logoHeight / 2)
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+extension OpenURLAction {
+    /// Opens the Spotify app, or Spotify on the web if the app isn't installed.
+    func openSpotify() {
+        guard let app = URL(string: "spotify:"), let web = URL(string: "https://open.spotify.com") else { return }
+        callAsFunction(app) { opened in
+            if !opened { callAsFunction(web) }
+        }
+    }
+}
+
+/// Opens a Song or playlist in Spotify when tapped: Amber is a tracker, Spotify plays.
+/// Its spotify.com link opens the Spotify app when it's installed.
+private struct OpensInSpotify: ViewModifier {
+    let link: URL?
+    @Environment(\.openURL) private var openURL
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let link {
+            Button {
+                openURL(link)
+            } label: {
+                content
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Opens in Spotify"))
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// See `OpensInSpotify`. Without a link, nothing happens on tap.
+    func opensInSpotify(_ link: URL?) -> some View {
+        modifier(OpensInSpotify(link: link))
     }
 }
 

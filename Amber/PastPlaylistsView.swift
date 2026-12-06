@@ -20,10 +20,14 @@ struct PastPlaylistsView: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 16) {
-                ForEach(months) { month in
-                    MonthCell(month: month, isCurrent: month.id == currentMonthID, name: name)
+            VStack(spacing: 16) {
+                LazyVGrid(columns: columns, spacing: 16) {
+                    ForEach(months) { month in
+                        MonthCell(month: month, isCurrent: month.id == currentMonthID, name: name)
+                            .opensInSpotify(month.monthPlaylist.playlist.link)
+                    }
                 }
+                SpotifyAttribution()
             }
             .frame(maxWidth: 720)
             .padding()

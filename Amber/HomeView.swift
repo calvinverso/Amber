@@ -109,6 +109,7 @@ struct HomeView: View {
         loadError
         if let current = overview.currentMonth {
             MonthTile(summary: current)
+                .opensInSpotify(current.monthPlaylist.playlist.link)
             SectionHeading("Songs of the Day")
             // Side by side when they fit, stacked on narrow screens and at large text sizes.
             ViewThatFits(in: .horizontal) {
@@ -118,7 +119,7 @@ struct HomeView: View {
             }
         } else {
             NoPlaylistTile(example: thisMonthsLabel) {
-                openSpotify()
+                openURL.openSpotify()
             }
         }
     }
@@ -214,14 +215,6 @@ struct HomeView: View {
         formatter.dateFormat = "MMM ''yy"
         let label = formatter.string(from: .now).uppercased() + "🔥"
         return label.replacingOccurrences(of: " ", with: "\u{00A0}")
-    }
-
-    /// Opens the Spotify app, or Spotify on the web if the app isn't installed.
-    private func openSpotify() {
-        guard let app = URL(string: "spotify:"), let web = URL(string: "https://open.spotify.com") else { return }
-        openURL(app) { opened in
-            if !opened { openURL(web) }
-        }
     }
 }
 
