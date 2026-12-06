@@ -279,18 +279,18 @@ extension View {
 /// The title of a group of Home tiles, so each group reads as its own section.
 struct SectionHeading: View {
     let title: LocalizedStringKey
-    /// Shows a chevron when the heading opens a screen of its own.
-    var opens = false
+    /// True when the heading opens a screen of its own.
+    var showsChevron = false
 
-    init(_ title: LocalizedStringKey, opens: Bool = false) {
+    init(_ title: LocalizedStringKey, showsChevron: Bool = false) {
         self.title = title
-        self.opens = opens
+        self.showsChevron = showsChevron
     }
 
     var body: some View {
         HStack(spacing: 6) {
             Text(title)
-            if opens {
+            if showsChevron {
                 Image(systemName: "chevron.right")
                     .accessibilityHidden(true)
             }

@@ -8,6 +8,7 @@ struct HomeView: View {
     @Environment(\.openURL) private var openURL
     /// Ties the past playlists tile to the grid it zooms into.
     @Namespace private var zoom
+    private static let pastPlaylistsZoomID = "pastPlaylists"
     @State private var isShowingSettings = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -161,13 +162,13 @@ struct HomeView: View {
             PastPlaylistsView(months: overview.months, currentMonthID: overview.currentMonth?.id) { id in
                 model.name(for: id)
             }
-            .navigationTransition(.zoom(sourceID: "pastPlaylists", in: zoom))
+            .navigationTransition(.zoom(sourceID: Self.pastPlaylistsZoomID, in: zoom))
         } label: {
             // The heading is part of the link, so its chevron opens the grid too.
             VStack(alignment: .leading, spacing: 16) {
-                SectionHeading("Past Playlists", opens: true)
+                SectionHeading("Past Playlists", showsChevron: true)
                 PastPlaylistsTile(months: overview.pastMonths)
-                    .matchedTransitionSource(id: "pastPlaylists", in: zoom)
+                    .matchedTransitionSource(id: Self.pastPlaylistsZoomID, in: zoom)
             }
         }
         .buttonStyle(.plain)
