@@ -130,12 +130,14 @@ struct HomeView: View {
         SectionHeading("Together")
         stats(overview)
         pastPlaylists(overview)
+        SpotifyAttribution()
     }
 
     @ViewBuilder
     private func personTiles(_ current: MonthSummary) -> some View {
         ForEach(current.tally.people, id: \.person) { tally in
-            PersonTile(name: model.name(for: tally.person), tally: tally)
+            PersonTile(name: model.name(for: tally.person),
+                       imageURL: model.people.first { $0.id == tally.person }?.imageURL, tally: tally)
         }
     }
 

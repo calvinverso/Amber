@@ -37,12 +37,14 @@ struct CompletionText: View {
 /// One Person this month: Today's Song first, then their Songs and how many they're Missing.
 struct PersonTile: View {
     let name: String
+    /// Their Spotify profile photo; only mine, since Spotify doesn't share the other Person's.
+    var imageURL: URL? = nil
     let tally: PersonTally
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                InitialBadge(name: name)
+                PersonBadge(name: name, imageURL: imageURL)
                 Text(verbatim: name)
                     .font(.title3.bold())
             }
@@ -61,24 +63,40 @@ struct PersonTile: View {
     }
 }
 
-/// A Person's initial in a red circle, standing in for a photo: Spotify doesn't share
-/// the other Person's picture.
-struct InitialBadge: View {
+/// A Person's Spotify profile photo in a circle, or their initial in a red one: Spotify doesn't
+/// share the other Person's picture.
+struct PersonBadge: View {
     let name: String
+    var imageURL: URL? = nil
 
     /// Grows with the text size, like the name beside it.
     @ScaledMetric(relativeTo: .title3) private var size = 36.0
 
     var body: some View {
+        Group {
+            if let imageURL {
+                AsyncImage(url: imageURL) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    initial
+                }
+            } else {
+                initial
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(.circle)
+        .accessibilityHidden(true)
+    }
+
+    private var initial: some View {
         Circle()
             .fill(LinearGradient.amberFlame)
-            .frame(width: size, height: size)
             .overlay {
                 Text(verbatim: name.first.map { String($0).uppercased() } ?? "")
                     .font(.headline)
                     .foregroundStyle(.white)
             }
-            .accessibilityHidden(true)
     }
 }
 
