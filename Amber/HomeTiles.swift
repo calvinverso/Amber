@@ -171,27 +171,58 @@ struct StreakTile: View {
     }
 }
 
-/// The Month Playlists before this one, newest first.
+/// The title of a group of Home tiles, so each group reads as its own section.
+struct SectionHeading: View {
+    let title: LocalizedStringKey
+    /// Shows a chevron when the heading opens a screen of its own.
+    var opens = false
+
+    init(_ title: LocalizedStringKey, opens: Bool = false) {
+        self.title = title
+        self.opens = opens
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(title)
+            if opens {
+                Image(systemName: "chevron.right")
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(.title2.bold())
+        .accessibilityAddTraits(.isHeader)
+        .padding(.top, 8)
+    }
+}
+
+/// The latest Month Playlists before this one, newest first, as small covers. Opens the full grid.
 struct PastPlaylistsTile: View {
     let months: [MonthSummary]
 
+    /// Grows with the text size, so large text gets fewer, wider columns.
+    @ScaledMetric(relativeTo: .subheadline) private var minimumColumnWidth = 110.0
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Past playlists")
-                .font(.title3.bold())
+        VStack(alignment: .leading, spacing: 12) {
             if months.isEmpty {
                 Text("Your earlier months show up here.")
                     .font(.subheadline)
             } else {
-                ForEach(months.prefix(3)) { month in
-                    HStack {
-                        Text(verbatim: month.monthPlaylist.playlist.name)
-                        Spacer()
-                        Text(month.tally.completion, format: .percent.precision(.fractionLength(0)))
-                            .monospacedDigit()
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: minimumColumnWidth), spacing: 12, alignment: .top)],
+                          alignment: .leading, spacing: 12) {
+                    ForEach(months.prefix(4)) { month in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Artwork(url: month.monthPlaylist.playlist.artworkURL, symbol: "music.note.list")
+                                .aspectRatio(1, contentMode: .fit)
+                            Text(verbatim: month.monthPlaylist.playlist.name)
+                                .font(.subheadline.weight(.semibold))
+                            Text(month.tally.completion, format: .percent.precision(.fractionLength(0)))
+                                .font(.subheadline)
+                                .monospacedDigit()
+                        }
                     }
                 }
-                .font(.subheadline)
             }
         }
         .amberTile()

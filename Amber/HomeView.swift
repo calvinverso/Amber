@@ -37,10 +37,8 @@ struct HomeView: View {
     }
 
     private func bento(_ overview: Overview) -> some View {
-        let current = overview.currentMonth
-        let past = overview.months.filter { $0.id != current?.id }
-        return VStack(spacing: 16) {
-            if let current {
+        VStack(alignment: .leading, spacing: 16) {
+            if let current = overview.currentMonth {
                 MonthTile(summary: current)
                 // Side by side when they fit, stacked on narrow screens and at large text sizes.
                 ViewThatFits(in: .horizontal) {
@@ -53,11 +51,10 @@ struct HomeView: View {
                     openSpotify()
                 }
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 16) { streakAndPast(overview, past: past) }
-                    .fixedSize(horizontal: false, vertical: true)
-                VStack(spacing: 16) { streakAndPast(overview, past: past) }
+            StreakTile(activity: overview.activity) { id in
+                model.name(for: id)
             }
+            pastPlaylists(overview)
         }
     }
 
@@ -69,21 +66,22 @@ struct HomeView: View {
     }
 
     @ViewBuilder
-    private func streakAndPast(_ overview: Overview, past: [MonthSummary]) -> some View {
-        StreakTile(activity: overview.activity) { id in
-            model.name(for: id)
-        }
+    private func pastPlaylists(_ overview: Overview) -> some View {
         // Tapping the tile zooms it open into the full grid; back shrinks the grid into it.
         NavigationLink {
-            PastPlaylistsView(months: overview.months) { id in
+            PastPlaylistsView(months: overview.months, currentMonthID: overview.currentMonth?.id) { id in
                 model.name(for: id)
             }
             .navigationTransition(.zoom(sourceID: "pastPlaylists", in: zoom))
         } label: {
-            PastPlaylistsTile(months: past)
+            // The heading is part of the link, so its chevron opens the grid too.
+            VStack(alignment: .leading, spacing: 16) {
+                SectionHeading("Past Playlists", opens: true)
+                PastPlaylistsTile(months: overview.pastMonths)
+                    .matchedTransitionSource(id: "pastPlaylists", in: zoom)
+            }
         }
         .buttonStyle(.plain)
-        .matchedTransitionSource(id: "pastPlaylists", in: zoom)
     }
 
     /// This month's Month Label, as an example of what to name the playlist. Joined with a

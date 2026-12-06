@@ -23,10 +23,20 @@
     "^[%lld day](inflect: true) so far" : {
 
     },
-    "^[%lld song](inflect: true)" : {
+    "^[%lld song](inflect: true) added · %lld missing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld song](inflect: true) added · %2$lld missing"
+          }
+        }
+      }
+    },
+    "^[%lld song](inflect: true) added · up to date" : {
 
     },
-    "+%lld extra" : {
+    "+%lld more today" : {
 
     },
     "Amber" : {
@@ -50,13 +60,13 @@
     "No playlist yet" : {
 
     },
-    "Not yet today" : {
+    "No song yet today" : {
 
     },
     "Open Spotify" : {
 
     },
-    "Past playlists" : {
+    "Past Playlists" : {
 
     },
     "Settings" : {
@@ -87,9 +97,6 @@
 
     },
     "This month" : {
-
-    },
-    "Up to date" : {
 
     },
     "Who's your listening partner?" : {
