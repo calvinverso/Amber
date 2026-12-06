@@ -17,6 +17,12 @@ struct HomeView: View {
             GeometryReader { proxy in
                 if let overview = model.overview {
                     bento(overview, in: proxy)
+                } else if model.loadError != nil {
+                    // The first fetch failed: nothing to show but the error.
+                    pane { loadError }
+                } else {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             // The large title shrinks into the bar as Home scrolls.
@@ -72,7 +78,7 @@ struct HomeView: View {
         }
     }
 
-    /// A scrolling column of tiles, no wider than reads well.
+    /// A scrolling column of tiles, no wider than reads well. Pull down to fetch again.
     private func pane(@ViewBuilder content: () -> some View) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -82,13 +88,28 @@ struct HomeView: View {
             .padding()
             .frame(maxWidth: .infinity)
         }
+        .refreshable {
+            await model.refresh()
+        }
+    }
+
+    /// Why the last fetch didn't work, if it didn't.
+    @ViewBuilder
+    private var loadError: some View {
+        if let error = model.loadError {
+            LoadErrorTile(error: error) {
+                Task { await model.refresh() }
+            }
+        }
     }
 
     /// This month's Month Playlist and each Person's Today's Song.
     @ViewBuilder
     private func thisMonth(_ overview: Overview) -> some View {
+        loadError
         if let current = overview.currentMonth {
             MonthTile(summary: current)
+                .opensInSpotify(current.monthPlaylist.playlist.link)
             SectionHeading("Songs of the Day")
             // Side by side when they fit, stacked on narrow screens and at large text sizes.
             ViewThatFits(in: .horizontal) {
@@ -98,7 +119,7 @@ struct HomeView: View {
             }
         } else {
             NoPlaylistTile(example: thisMonthsLabel) {
-                openSpotify()
+                openURL.openSpotify()
             }
         }
     }
@@ -109,12 +130,15 @@ struct HomeView: View {
         SectionHeading("Together")
         stats(overview)
         pastPlaylists(overview)
+        SpotifyAttribution()
     }
 
     @ViewBuilder
     private func personTiles(_ current: MonthSummary) -> some View {
         ForEach(current.tally.people, id: \.person) { tally in
-            PersonTile(name: model.name(for: tally.person), tally: tally)
+            PersonTile(name: model.name(for: tally.person),
+                       imageURL: model.people.first { $0.id == tally.person }?.imageURL, tally: tally)
+                .opensInSpotify(tally.todaysSong?.link)
         }
     }
 
@@ -141,9 +165,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private func statTiles(_ overview: Overview) -> some View {
-        StreakTile(activity: overview.activity) { id in
-            model.name(for: id)
-        }
+        StreakTile(activity: overview.activity)
         StatTile(title: Text("Longest Streak")) {
             StatSymbol(name: "trophy.fill")
         } value: {
@@ -178,6 +200,11 @@ struct HomeView: View {
             }
         }
         .buttonStyle(.plain)
+        // Just the name: reading every cover's name and Completion makes a long button, and the
+        // grid it opens says it all again.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Past Playlists"))
+        .accessibilityAddTraits(.isButton)
         .accessibilityHint(Text("Opens all past playlists"))
     }
 
@@ -190,26 +217,12 @@ struct HomeView: View {
         let label = formatter.string(from: .now).uppercased() + "🔥"
         return label.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
-
-    /// Opens the Spotify app, or Spotify on the web if the app isn't installed.
-    private func openSpotify() {
-        guard let app = URL(string: "spotify:"), let web = URL(string: "https://open.spotify.com") else { return }
-        openURL(app) { opened in
-            if !opened { openURL(web) }
-        }
-    }
 }
 
 #Preview("This month") {
-    let model = AmberModel(defaults: UserDefaults(suiteName: "HomePreview")!)
-    model.signIn()
-    model.saveOtherPersonName("Your baby")
-    return HomeView(model: model)
+    HomeView(model: .preview())
 }
 
 #Preview("No playlist yet") {
-    let model = AmberModel(defaults: UserDefaults(suiteName: "HomePreview")!, includesThisMonth: false)
-    model.signIn()
-    model.saveOtherPersonName("Your baby")
-    return HomeView(model: model)
+    HomeView(model: .preview(includesThisMonth: false))
 }

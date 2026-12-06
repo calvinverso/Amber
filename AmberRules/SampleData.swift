@@ -1,7 +1,7 @@
 import Foundation
 
-/// Made-up playlists and Songs so every screen works before Spotify is connected.
-/// Built around `now`, so the current month always looks lived in.
+/// Made-up playlists and Songs for previews and tests. Built around `now`, so the current
+/// month always looks lived in.
 struct SampleData {
     let me: Person
     let otherPersonID: String
@@ -22,7 +22,8 @@ struct SampleData {
         for monthsAgo in 0...3 where includesThisMonth || monthsAgo > 0 {
             guard let start = calendar.date(byAdding: .month, value: -monthsAgo, to: thisMonth) else { continue }
             let id = "sample-\(monthsAgo)"
-            playlists.append(Playlist(id: id, name: Self.monthLabel(for: start, emoji: emojis[monthsAgo])))
+            let name = Self.monthLabel(for: start, emoji: emojis[monthsAgo], calendar: calendar)
+            playlists.append(Playlist(id: id, name: name))
             songs[id] = Self.songs(monthStart: start, monthsAgo: monthsAgo, now: now, calendar: calendar,
                                    me: me.id, other: otherPersonID)
         }
@@ -31,15 +32,17 @@ struct SampleData {
     }
 
     /// Like `DEC '26🔥`.
-    private static func monthLabel(for date: Date, emoji: String) -> String {
+    private static func monthLabel(for date: Date, emoji: String, calendar: Calendar) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
+        // The month starts are in `calendar`'s time zone; elsewhere they can fall in the month before.
+        formatter.timeZone = calendar.timeZone
         formatter.dateFormat = "MMM ''yy"
         return formatter.string(from: date).uppercased() + emoji
     }
 
     /// Fire-themed sample titles, rotated by day. No artwork: Spotify only allows its own,
-    /// served from its links, so the screens show their placeholder until VRS-670.
+    /// served from its links, so the screens show their placeholder.
     private static let titles: [(title: String, artist: String)] = [
         ("Set Fire to the Rain", "Adele"), ("Ring of Fire", "Johnny Cash"),
         ("Light My Fire", "The Doors"), ("Firework", "Katy Perry"),
@@ -89,5 +92,43 @@ struct SampleData {
             songs += [song(me, day: lastDay, hour: 8)].compactMap { $0 }
         }
         return songs
+    }
+}
+
+/// Hands out `SampleData` as if it came from Spotify, already signed in. For previews.
+final class SampleSpotify: Spotify {
+    let sample: SampleData
+
+    init(_ sample: SampleData = SampleData()) {
+        self.sample = sample
+    }
+
+    var isSignedIn: Bool { true }
+    func signIn(authenticate: (URL) async throws -> URL) async throws {}
+    func signOut() {}
+
+    func me() async throws -> SpotifyProfile {
+        SpotifyProfile(id: sample.me.id, name: sample.me.name, imageURL: nil)
+    }
+
+    func playlists() async throws -> [Playlist] {
+        sample.playlists
+    }
+
+    func songs(inPlaylist id: String) async throws -> [Song] {
+        sample.songs[id] ?? []
+    }
+}
+
+extension AmberModel {
+    /// A model on Home with `SampleData` showing straight away, for previews.
+    /// `includesThisMonth: false` leaves out this month's playlist, for the "No playlist yet" state.
+    static func preview(includesThisMonth: Bool = true) -> AmberModel {
+        let sample = SampleData(includesThisMonth: includesThisMonth)
+        // Storage of its own, so previews never touch the saved name.
+        let model = AmberModel(spotify: SampleSpotify(sample), defaults: UserDefaults(suiteName: "Preview") ?? .standard)
+        model.show(me: sample.me, playlists: sample.playlists, songs: sample.songs)
+        model.saveOtherPersonName("Your baby")
+        return model
     }
 }

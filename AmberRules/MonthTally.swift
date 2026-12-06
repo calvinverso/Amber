@@ -9,13 +9,17 @@ struct Song: Hashable, Sendable {
     let artist: String
     /// The album artwork Spotify serves, if any.
     let artworkURL: URL?
+    /// Where it opens in Spotify.
+    let link: URL?
 
-    init(addedBy: String, addedAt: Date, title: String = "", artist: String = "", artworkURL: URL? = nil) {
+    init(addedBy: String, addedAt: Date, title: String = "", artist: String = "", artworkURL: URL? = nil,
+         link: URL? = nil) {
         self.addedBy = addedBy
         self.addedAt = addedAt
         self.title = title
         self.artist = artist
         self.artworkURL = artworkURL
+        self.link = link
     }
 }
 

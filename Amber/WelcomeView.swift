@@ -2,6 +2,8 @@ import SwiftUI
 
 /// The first screen: what Amber is, and the one thing to do, sign in with Spotify.
 struct WelcomeView: View {
+    /// True when the last sign-in didn't work, so the screen says so.
+    var signInFailed = false
     let signIn: () -> Void
 
     /// Grows with the text size, like the title next to it.
@@ -30,6 +32,11 @@ struct WelcomeView: View {
 
     private var actions: some View {
         VStack(spacing: 12) {
+            if signInFailed {
+                Text("Couldn't sign in to Spotify. Check your connection and try again.")
+                    .font(.subheadline.weight(.semibold))
+                    .multilineTextAlignment(.center)
+            }
             AmberActionButton("Sign in with Spotify") {
                 signIn()
             }

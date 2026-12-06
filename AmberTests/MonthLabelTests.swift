@@ -9,7 +9,7 @@ struct MonthLabelTests {
 
     @Test("A name must end in exactly one emoji", arguments: [
         "Dec '26",
-        "Dec '26 🔥",
+        "Dec '26  ",
         "Dec '26🔥🔥",
         "Dec '26🔥 road trip",
     ])
@@ -21,6 +21,8 @@ struct MonthLabelTests {
         "Dec_'26🔥",
         "Dec \"26🔥",
         "Dec  26🔥",
+        "Dec'26🔥",
+        "Mendo Dec '26🔥",
     ])
     func spaceAndApostropheSeparateMonthAndYear(name: String) {
         #expect(MonthLabel.month(fromPlaylistName: name) == nil)
@@ -44,12 +46,25 @@ struct MonthLabelTests {
         #expect(MonthLabel.month(fromPlaylistName: name) == Month(year: 2026, month: 12))
     }
 
-    @Test("Either apostrophe works, with any single emoji", arguments: [
+    @Test("Any of the three apostrophes works, with any single emoji", arguments: [
         ("Nov ’26❤️", Month(year: 2026, month: 11)),
         ("Jan '27❤️‍🔥", Month(year: 2027, month: 1)),
         ("Feb ’27🫶🏽", Month(year: 2027, month: 2)),
     ])
     func eitherApostropheWithAnyEmoji(name: String, month: Month) {
+        #expect(MonthLabel.month(fromPlaylistName: name) == month)
+    }
+
+    /// Names as they're really typed on an iPhone: Smart Punctuation turns ' into ‘ after a space,
+    /// and spaces slip in around the quote and the emoji.
+    @Test("Extra spaces and the left quote the iPhone types still work", arguments: [
+        ("NOV ‘26🍁", Month(year: 2026, month: 11)),
+        ("OCT ‘26 👻", Month(year: 2026, month: 10)),
+        ("SEP ‘26 🛩️", Month(year: 2026, month: 9)),
+        ("MAY  '26🌼", Month(year: 2026, month: 5)),
+        ("AUG  ‘26🥀", Month(year: 2026, month: 8)),
+    ])
+    func realTypedNames(name: String, month: Month) {
         #expect(MonthLabel.month(fromPlaylistName: name) == month)
     }
 }

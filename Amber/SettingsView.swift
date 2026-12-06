@@ -75,8 +75,5 @@ struct SettingsView: View {
 }
 
 #Preview {
-    let model = AmberModel(defaults: UserDefaults(suiteName: "SettingsPreview")!)
-    model.signIn()
-    model.saveOtherPersonName("Your baby")
-    return SettingsView(model: model)
+    SettingsView(model: .preview())
 }

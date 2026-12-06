@@ -6,11 +6,14 @@ struct Playlist: Hashable, Sendable {
     let name: String
     /// The cover Spotify serves for it (the owner's image or its mosaic), if any.
     let artworkURL: URL?
+    /// Where it opens in Spotify.
+    let link: URL?
 
-    init(id: String, name: String, artworkURL: URL? = nil) {
+    init(id: String, name: String, artworkURL: URL? = nil, link: URL? = nil) {
         self.id = id
         self.name = name
         self.artworkURL = artworkURL
+        self.link = link
     }
 }
 

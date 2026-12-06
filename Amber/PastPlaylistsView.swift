@@ -20,10 +20,14 @@ struct PastPlaylistsView: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 16) {
-                ForEach(months) { month in
-                    MonthCell(month: month, isCurrent: month.id == currentMonthID, name: name)
+            VStack(spacing: 16) {
+                LazyVGrid(columns: columns, spacing: 16) {
+                    ForEach(months) { month in
+                        MonthCell(month: month, isCurrent: month.id == currentMonthID, name: name)
+                            .opensInSpotify(month.monthPlaylist.playlist.link)
+                    }
                 }
+                SpotifyAttribution()
             }
             .frame(maxWidth: 720)
             .padding()
@@ -48,15 +52,14 @@ private struct MonthCell: View {
                 .padding(.bottom, 4)
             // Stacked rather than side by side: two columns leave no room for both on one line.
             VStack(alignment: .leading, spacing: 2) {
-                if isCurrent {
-                    Text("This month")
-                        .font(.subheadline.weight(.semibold))
-                }
                 Text(verbatim: month.monthPlaylist.playlist.name)
                     .font(.title3.bold())
-                CompletionText(completion: month.tally.completion)
-                    .font(.headline)
-                    .monospacedDigit()
+                // This month's badge shares the Completion line, so its cell is no taller than
+                // the others. Not on the cover: Spotify doesn't allow anything over its artwork.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { completionLine }
+                    VStack(alignment: .leading, spacing: 4) { completionLine }
+                }
             }
             ForEach(month.tally.people, id: \.person) { person in
                 // Name and result on one line when they fit; on two at large text sizes, so
@@ -80,6 +83,23 @@ private struct MonthCell: View {
     }
 
     @ViewBuilder
+    private var completionLine: some View {
+        CompletionText(completion: month.tally.completion)
+            .font(.headline)
+            .monospacedDigit()
+        if isCurrent {
+            Text("This month")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                // Solid crimson, not the flame gradient: white small text measures 5.8:1 on
+                // crimson but only 3.9:1 on the gradient's ember end (contrast audit).
+                .background(Color.amberCrimson, in: .capsule)
+        }
+    }
+
+    @ViewBuilder
     private func result(of person: PersonTally) -> some View {
         if person.missing == 0 {
             Text("Complete")
@@ -90,9 +110,7 @@ private struct MonthCell: View {
 }
 
 #Preview {
-    let model = AmberModel(defaults: UserDefaults(suiteName: "HomePreview")!)
-    model.signIn()
-    model.saveOtherPersonName("Your baby")
+    let model = AmberModel.preview()
     return NavigationStack {
         PastPlaylistsView(months: model.overview?.months ?? [],
                           currentMonthID: model.overview?.currentMonth?.id) { id in

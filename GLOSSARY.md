@@ -9,7 +9,7 @@ The shared Spotify playlist for one calendar month, named with its **Month Label
 _Avoid_: monthly, current playlist, folder
 
 **Month Label**:
-A month's three-letter English name in any capitalization, a space, an apostrophe and the two-digit year, followed directly by one emoji, like `DEC '26🔥`.
+A month's three-letter English name in any capitalization, one or more spaces, an apostrophe (`'`, `’` or the `‘` an iPhone types after a space) and the two-digit year, then one emoji, with or without spaces before it, like `DEC '26🔥`.
 _Avoid_: title, playlist name
 
 ## People and songs
@@ -49,7 +49,7 @@ The number of days in a row on which both **People** added a **Song**, shared by
 _Avoid_: run, chain
 
 **Days Since**:
-How many days have passed since a **Person** last added a **Song**. Each **Person** has their own, shown when the **Streak** is broken.
+How many days have passed since a **Person** last added a **Song**. Each **Person** has their own. Worked out but not shown yet: it left the **Streak** tile too bulky.
 _Avoid_: gap, drought
 
 **Longest Streak**:

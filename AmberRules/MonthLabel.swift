@@ -18,20 +18,31 @@ extension Month {
     }
 }
 
-/// Reads a Month Label: `MMM 'YY` followed directly by one emoji, like `DEC '26🔥`.
-/// The month can be in any capitalization.
+/// Reads a Month Label: `MMM 'YY` and one emoji, like `DEC '26🔥`. The month can be in any
+/// capitalization. Forgiving where names are really typed on an iPhone: one or more spaces
+/// before the quote, any of `'`, `’` or `‘` (Smart Punctuation types `‘` after a space), and
+/// spaces before the emoji.
 enum MonthLabel {
     private static let monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
                                      "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    private static let quotes: Set<Character> = ["'", "’", "‘"]
 
     static func month(fromPlaylistName name: String) -> Month? {
-        let characters = Array(name)
-        guard characters.count == 8,
-              characters[3] == " ", characters[4] == "'" || characters[4] == "’",
-              let emoji = characters.last, isEmoji(emoji),
-              let monthIndex = monthNames.firstIndex(of: String(characters[0...2]).uppercased()),
-              characters[5...6].allSatisfy(\.isASCII) && characters[5...6].allSatisfy(\.isNumber),
-              let year = Int(String(characters[5...6]))
+        var rest = Substring(name)
+        let monthName = rest.prefix(3)
+        rest = rest.dropFirst(3)
+        // One or more spaces, then the quote.
+        let spaces = rest.prefix { $0 == " " }
+        rest = rest.dropFirst(spaces.count)
+        guard !spaces.isEmpty, let quote = rest.first, quotes.contains(quote) else { return nil }
+        rest = rest.dropFirst()
+        let digits = rest.prefix(2)
+        // Any spaces, then exactly one emoji to end it.
+        rest = rest.dropFirst(2).drop { $0 == " " }
+        guard let monthIndex = monthNames.firstIndex(of: monthName.uppercased()),
+              digits.count == 2, digits.allSatisfy(\.isASCII) && digits.allSatisfy(\.isNumber),
+              let year = Int(digits),
+              rest.count == 1, let emoji = rest.first, isEmoji(emoji)
         else { return nil }
         return Month(year: 2000 + year, month: monthIndex + 1)
     }

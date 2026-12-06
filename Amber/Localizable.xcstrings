@@ -4,19 +4,6 @@
     "%@ complete" : {
 
     },
-    "%@: ^[%lld day](inflect: true) since" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: ^[%2$lld day](inflect: true) since"
-          }
-        }
-      }
-    },
-    "%@: no songs yet" : {
-
-    },
     "%lld missing" : {
 
     },
@@ -49,6 +36,9 @@
     "^[%lld song](inflect: true) added · up to date" : {
 
     },
+    "+%lld" : {
+
+    },
     "+%lld more today" : {
 
     },
@@ -58,7 +48,13 @@
     "Amber only reads your playlists. It never plays or changes them." : {
 
     },
+    "Ask whoever set up Amber to add your account to its Spotify app, then try again." : {
+
+    },
     "Broken" : {
+
+    },
+    "Check your connection, then try again." : {
 
     },
     "Complete" : {
@@ -70,7 +66,16 @@
     "Continue" : {
 
     },
+    "Couldn't reach Spotify" : {
+
+    },
+    "Couldn't sign in to Spotify. Check your connection and try again." : {
+
+    },
     "Current Streak" : {
+
+    },
+    "Get Spotify Free" : {
 
     },
     "Listening partner" : {
@@ -92,6 +97,9 @@
 
     },
     "Opens all past playlists" : {
+
+    },
+    "Opens in Spotify" : {
 
     },
     "Past Playlists" : {
@@ -118,6 +126,9 @@
     "Songs Together" : {
 
     },
+    "Spotify won't share %@ with you. Ask your listening partner to invite you, then try again." : {
+
+    },
     "Tend the flame by expressing your emotions through a single song per day" : {
 
     },
@@ -136,7 +147,13 @@
     "Together" : {
 
     },
+    "Try Again" : {
+
+    },
     "Who's your listening partner?" : {
+
+    },
+    "You're not a collaborator on this playlist yet" : {
 
     },
     "Your baby" : {
@@ -146,6 +163,9 @@
 
     },
     "Your listening partner's name stays on this phone." : {
+
+    },
+    "Your Spotify account can't use Amber yet" : {
 
     }
   },

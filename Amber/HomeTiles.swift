@@ -37,12 +37,14 @@ struct CompletionText: View {
 /// One Person this month: Today's Song first, then their Songs and how many they're Missing.
 struct PersonTile: View {
     let name: String
+    /// Their Spotify profile photo; only mine, since Spotify doesn't share the other Person's.
+    var imageURL: URL? = nil
     let tally: PersonTally
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                InitialBadge(name: name)
+                PersonBadge(name: name, imageURL: imageURL)
                 Text(verbatim: name)
                     .font(.title3.bold())
             }
@@ -61,24 +63,40 @@ struct PersonTile: View {
     }
 }
 
-/// A Person's initial in a red circle, standing in for a photo: Spotify doesn't share
-/// the other Person's picture.
-struct InitialBadge: View {
+/// A Person's Spotify profile photo in a circle, or their initial in a red one: Spotify doesn't
+/// share the other Person's picture.
+struct PersonBadge: View {
     let name: String
+    var imageURL: URL? = nil
 
     /// Grows with the text size, like the name beside it.
     @ScaledMetric(relativeTo: .title3) private var size = 36.0
 
     var body: some View {
+        Group {
+            if let imageURL {
+                AsyncImage(url: imageURL) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    initial
+                }
+            } else {
+                initial
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(.circle)
+        .accessibilityHidden(true)
+    }
+
+    private var initial: some View {
         Circle()
             .fill(LinearGradient.amberFlame)
-            .frame(width: size, height: size)
             .overlay {
                 Text(verbatim: name.first.map { String($0).uppercased() } ?? "")
                     .font(.headline)
                     .foregroundStyle(.white)
             }
-            .accessibilityHidden(true)
     }
 }
 
@@ -118,7 +136,7 @@ struct TodaysSongRow: View {
                         .font(.body.weight(.semibold))
                 }
             }
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            // No line limit: Spotify asks that titles can be read in full.
         }
     }
 }
@@ -133,15 +151,22 @@ struct Artwork: View {
         Group {
             if let url {
                 AsyncImage(url: url) { image in
-                    image.resizable().aspectRatio(contentMode: .fit)
+                    // A cover that isn't square (playlists can have any photo) is fitted, not
+                    // cropped, and centered in the space a square one takes, so every cover
+                    // takes the same room and the text below lines up.
+                    image.resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .clipShape(.rect(cornerRadius: 4))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } placeholder: {
                     placeholder
+                        .clipShape(.rect(cornerRadius: 4))
                 }
             } else {
                 placeholder
+                    .clipShape(.rect(cornerRadius: 4))
             }
         }
-        .clipShape(.rect(cornerRadius: 4))
         .accessibilityHidden(true)
     }
 
@@ -161,10 +186,10 @@ struct Artwork: View {
     }
 }
 
-/// The Streak, or each Person's Days Since once it's broken.
+/// The Streak, or "Broken". Each Person's Days Since is left off so the tile stays the size of
+/// the others; where to show it is still open.
 struct StreakTile: View {
     let activity: Activity
-    let name: (String) -> String
 
     var body: some View {
         StatTile(title: Text("Current Streak")) {
@@ -173,17 +198,7 @@ struct StreakTile: View {
             if activity.streak > 0 {
                 Text("^[\(activity.streak) day](inflect: true)")
             } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Broken")
-                    ForEach(activity.people, id: \.person) { person in
-                        if let days = person.daysSince {
-                            Text("\(name(person.person)): ^[\(days) day](inflect: true) since")
-                        } else {
-                            Text("\(name(person.person)): no songs yet")
-                        }
-                    }
-                    .font(.subheadline)
-                }
+                Text("Broken")
             }
         }
     }
@@ -311,6 +326,15 @@ struct PastPlaylistsTile: View {
     /// Grows with the text size, so large text gets fewer, wider columns.
     @ScaledMetric(relativeTo: .subheadline) private var minimumColumnWidth = 110.0
 
+    /// Six fill the grid evenly in two or three columns: all six, or five and a count of the rest.
+    private var shown: ArraySlice<MonthSummary> {
+        months.prefix(months.count > 6 ? 5 : 6)
+    }
+
+    private var remaining: Int {
+        months.count - shown.count
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if months.isEmpty {
@@ -319,7 +343,7 @@ struct PastPlaylistsTile: View {
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: minimumColumnWidth), spacing: 12, alignment: .top)],
                           alignment: .leading, spacing: 12) {
-                    ForEach(months.prefix(4)) { month in
+                    ForEach(shown) { month in
                         VStack(alignment: .leading, spacing: 4) {
                             Artwork(url: month.monthPlaylist.playlist.artworkURL, symbol: "music.note.list")
                                 .aspectRatio(1, contentMode: .fit)
@@ -329,6 +353,25 @@ struct PastPlaylistsTile: View {
                                 .font(.subheadline)
                                 .monospacedDigit()
                         }
+                    }
+                    if remaining > 0 {
+                        // The rest, as a count where the sixth cover would be: a quiet circle, so
+                        // it doesn't compete with the covers.
+                        // Half as wide as a cover, centered in the space one takes.
+                        Color.clear
+                            .aspectRatio(1, contentMode: .fit)
+                            .overlay {
+                                GeometryReader { proxy in
+                                    Circle()
+                                        .fill(Color.primary.opacity(0.08))
+                                        .overlay {
+                                            Text("+\(remaining)")
+                                                .font(.title2.bold())
+                                        }
+                                        .frame(width: proxy.size.width / 2, height: proxy.size.width / 2)
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                }
+                            }
                     }
                 }
             }
@@ -343,14 +386,145 @@ struct NoPlaylistTile: View {
     let example: String
     let openSpotify: () -> Void
 
+    /// See `SpotifyLinkText`.
+    @AppStorage(OpenURLAction.spotifyIsMissingKey) private var spotifyIsMissing = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("No playlist yet")
                 .font(.title2.bold())
             Text("Make this month's playlist in Spotify and name it like \(example). Amber finds it by its name.")
                 .font(.subheadline)
-            AmberActionButton("Open Spotify") {
-                openSpotify()
+            if spotifyIsMissing {
+                AmberActionButton("Get Spotify Free") {
+                    openSpotify()
+                }
+            } else {
+                AmberActionButton("Open Spotify") {
+                    openSpotify()
+                }
+            }
+        }
+        .amberTile()
+    }
+}
+
+/// Credits Spotify for the songs and covers with its full logo, as Spotify requires, and
+/// links back to it.
+struct SpotifyAttribution: View {
+    @Environment(\.openURL) private var openURL
+    /// At least 70 points wide, as Spotify asks; grows with the text size.
+    @ScaledMetric(relativeTo: .footnote) private var logoHeight = 24.0
+
+    var body: some View {
+        Button {
+            openURL.openSpotify()
+        } label: {
+            VStack(spacing: 8) {
+                // Black on light, white on dark: Spotify's green logo is only for black or white.
+                Image(.spotifyLogo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: logoHeight)
+                    .accessibilityHidden(true)
+                SpotifyLinkText()
+                    .font(.footnote.weight(.semibold))
+            }
+            // Clear space of half the logo's height on every side.
+            .padding(logoHeight / 2)
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// The words on a link to Spotify, as Spotify requires: "Open Spotify" when the app is there,
+/// "Get Spotify Free" when it isn't. Whether it's there is only learned by trying to open it
+/// (iOS 27 deprecates checking first), so it starts as "Open Spotify" and is kept in
+/// `spotifyIsMissing`.
+struct SpotifyLinkText: View {
+    @AppStorage(OpenURLAction.spotifyIsMissingKey) private var spotifyIsMissing = false
+
+    var body: some View {
+        if spotifyIsMissing {
+            Text("Get Spotify Free")
+        } else {
+            Text("Open Spotify")
+        }
+    }
+}
+
+extension OpenURLAction {
+    static let spotifyIsMissingKey = "spotifyIsMissing"
+
+    /// Opens the Spotify app, or Spotify in the App Store if the app isn't installed, and
+    /// remembers which, so links read "Open Spotify" or "Get Spotify Free".
+    func openSpotify() {
+        guard let app = URL(string: "spotify:"),
+              let appStore = URL(string: "https://apps.apple.com/app/id324684580") else { return }
+        callAsFunction(app) { opened in
+            UserDefaults.standard.set(!opened, forKey: Self.spotifyIsMissingKey)
+            if !opened { callAsFunction(appStore) }
+        }
+    }
+}
+
+/// Opens a Song or playlist in Spotify when tapped: Amber is a tracker, Spotify plays.
+/// Its spotify.com link opens the Spotify app when it's installed.
+private struct OpensInSpotify: ViewModifier {
+    let link: URL?
+    @Environment(\.openURL) private var openURL
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let link {
+            Button {
+                openURL(link)
+            } label: {
+                content
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Opens in Spotify"))
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// See `OpensInSpotify`. Without a link, nothing happens on tap.
+    func opensInSpotify(_ link: URL?) -> some View {
+        modifier(OpensInSpotify(link: link))
+    }
+}
+
+/// Why the last fetch from Spotify didn't work, with Try Again.
+struct LoadErrorTile: View {
+    let error: AmberModel.LoadError
+    let tryAgain: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            switch error {
+            case .notCollaborator(let playlists):
+                Text("You're not a collaborator on this playlist yet")
+                    .font(.title3.bold())
+                // Names which, so a month that counts as empty here isn't a mystery.
+                Text("Spotify won't share \(playlists.formatted(.list(type: .and))) with you. Ask your listening partner to invite you, then try again.")
+                    .font(.subheadline)
+            case .notAllowed:
+                Text("Your Spotify account can't use Amber yet")
+                    .font(.title3.bold())
+                Text("Ask whoever set up Amber to add your account to its Spotify app, then try again.")
+                    .font(.subheadline)
+            case .failed:
+                Text("Couldn't reach Spotify")
+                    .font(.title3.bold())
+                Text("Check your connection, then try again.")
+                    .font(.subheadline)
+            }
+            AmberActionButton("Try Again") {
+                tryAgain()
             }
         }
         .amberTile()
