@@ -4,19 +4,6 @@
     "%@ complete" : {
 
     },
-    "%@: ^[%lld day](inflect: true) since" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: ^[%2$lld day](inflect: true) since"
-          }
-        }
-      }
-    },
-    "%@: no songs yet" : {
-
-    },
     "%lld missing" : {
 
     },

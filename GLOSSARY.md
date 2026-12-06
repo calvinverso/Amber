@@ -49,7 +49,7 @@ The number of days in a row on which both **People** added a **Song**, shared by
 _Avoid_: run, chain
 
 **Days Since**:
-How many days have passed since a **Person** last added a **Song**. Each **Person** has their own, shown when the **Streak** is broken.
+How many days have passed since a **Person** last added a **Song**. Each **Person** has their own. Worked out but not shown yet: it left the **Streak** tile too bulky.
 _Avoid_: gap, drought
 
 **Longest Streak**:

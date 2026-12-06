@@ -186,10 +186,10 @@ struct Artwork: View {
     }
 }
 
-/// The Streak, or each Person's Days Since once it's broken.
+/// The Streak, or "Broken". Each Person's Days Since is left off so the tile stays the size of
+/// the others; where to show it is still open.
 struct StreakTile: View {
     let activity: Activity
-    let name: (String) -> String
 
     var body: some View {
         StatTile(title: Text("Current Streak")) {
@@ -198,17 +198,7 @@ struct StreakTile: View {
             if activity.streak > 0 {
                 Text("^[\(activity.streak) day](inflect: true)")
             } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Broken")
-                    ForEach(activity.people, id: \.person) { person in
-                        if let days = person.daysSince {
-                            Text("\(name(person.person)): ^[\(days) day](inflect: true) since")
-                        } else {
-                            Text("\(name(person.person)): no songs yet")
-                        }
-                    }
-                    .font(.subheadline)
-                }
+                Text("Broken")
             }
         }
     }

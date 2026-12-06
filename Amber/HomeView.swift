@@ -165,9 +165,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private func statTiles(_ overview: Overview) -> some View {
-        StreakTile(activity: overview.activity) { id in
-            model.name(for: id)
-        }
+        StreakTile(activity: overview.activity)
         StatTile(title: Text("Longest Streak")) {
             StatSymbol(name: "trophy.fill")
         } value: {
