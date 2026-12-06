@@ -4,6 +4,14 @@ import Foundation
 struct Playlist: Hashable, Sendable {
     let id: String
     let name: String
+    /// The cover Spotify serves for it (the owner's image or its mosaic), if any.
+    let artworkURL: URL?
+
+    init(id: String, name: String, artworkURL: URL? = nil) {
+        self.id = id
+        self.name = name
+        self.artworkURL = artworkURL
+    }
 }
 
 /// A playlist whose name is a Month Label, paired with the month it names.

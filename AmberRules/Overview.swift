@@ -17,6 +17,22 @@ struct Overview: Hashable, Sendable {
     /// The Streak and Days Since, from the Songs in every Month Playlist.
     let activity: Activity
 
+    /// Every Month Playlist except this month's, newest first.
+    var pastMonths: [MonthSummary] {
+        months.filter { $0.id != currentMonth?.id }
+    }
+
+    /// Past Month Playlists in which both People added a Song for every day. This month's
+    /// doesn't count until it's over.
+    var completeMonths: Int {
+        pastMonths.filter { $0.tally.completion >= 1 }.count
+    }
+
+    /// Every Song the People added to Month Playlists, Extra Songs included.
+    var songsTogether: Int {
+        months.flatMap(\.tally.people).map(\.songCount).reduce(0, +)
+    }
+
     /// `songs` maps a playlist's ID to its Songs; a playlist missing from it counts as empty.
     init(playlists: [Playlist], songs: [String: [Song]], people: [String], now: Date, calendar: Calendar) {
         let monthPlaylists = MonthPlaylist.all(in: playlists, now: now, calendar: calendar)

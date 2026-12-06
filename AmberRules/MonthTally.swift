@@ -1,9 +1,22 @@
 import Foundation
 
-/// One entry in a Month Playlist: who added it and when.
+/// One entry in a Month Playlist: who added it and when, and what it is.
 struct Song: Hashable, Sendable {
     let addedBy: String
     let addedAt: Date
+    /// The rules only count Songs; these are for showing them.
+    let title: String
+    let artist: String
+    /// The album artwork Spotify serves, if any.
+    let artworkURL: URL?
+
+    init(addedBy: String, addedAt: Date, title: String = "", artist: String = "", artworkURL: URL? = nil) {
+        self.addedBy = addedBy
+        self.addedAt = addedAt
+        self.title = title
+        self.artist = artist
+        self.artworkURL = artworkURL
+    }
 }
 
 /// How one Person is doing in a Month Playlist.

@@ -70,6 +70,28 @@ struct ActivityTests {
         #expect(activity.people.map(\.daysSince) == [0, 4])
     }
 
+    @Test("The Longest Streak is the longest run of days both People added, even if it's over")
+    func longestStreakOutlastsABrokenOne() {
+        let activity = Activity(
+            songs: songs(by: "ana", on: 1...9) + songs(by: "beto", on: [1, 2, 3, 4, 5, 7, 8, 9]),
+            people: ["ana", "beto"], now: date(10, hour: 9), calendar: calendar
+        )
+
+        #expect(activity.streak == 3)
+        #expect(activity.longestStreak == 5)
+    }
+
+    @Test("The Longest Streak includes the Streak still running")
+    func longestStreakIncludesTheCurrentOne() {
+        let november = songs(by: "ana", on: 25...30, month: 11) + songs(by: "beto", on: 25...30, month: 11)
+        let activity = Activity(
+            songs: november + songs(by: "ana", on: 1...3) + songs(by: "beto", on: 1...3),
+            people: ["ana", "beto"], now: date(4, hour: 9), calendar: calendar
+        )
+
+        #expect(activity.longestStreak == 9)
+    }
+
     @Test("A Person who never added a Song has no Days Since")
     func neverAddedHasNoDaysSince() {
         let activity = Activity(
@@ -79,5 +101,6 @@ struct ActivityTests {
 
         #expect(activity.people.map(\.daysSince) == [1, nil])
         #expect(activity.streak == 0)
+        #expect(activity.longestStreak == 0)
     }
 }

@@ -12,6 +12,8 @@ struct Activity: Hashable, Sendable {
     /// Days in a row on which both People added a Song. Today counts once both have added;
     /// until then the Streak runs through yesterday, so it doesn't reset every morning.
     let streak: Int
+    /// The most days in a row both People ever added a Song, the running Streak included.
+    let longestStreak: Int
     let people: [PersonActivity]
 
     init(songs: [Song], people: [String], now: Date, calendar: Calendar) {
@@ -29,9 +31,24 @@ struct Activity: Hashable, Sendable {
             day = calendar.date(byAdding: .day, value: -1, to: current)
         }
         self.streak = streak
+        longestStreak = Self.longestRun(in: bothAdded, calendar: calendar)
         self.people = zip(people, daysAdded).map { person, days in
             let daysSince = days.max().flatMap { calendar.dateComponents([.day], from: $0, to: today).day }
             return PersonActivity(person: person, daysSince: daysSince)
         }
+    }
+
+    /// The most consecutive calendar days in `days` (each the first instant of its day).
+    private static func longestRun(in days: Set<Date>, calendar: Calendar) -> Int {
+        var longest = 0
+        var run = 0
+        var previous: Date?
+        for day in days.sorted() {
+            let followsPrevious = previous.flatMap { calendar.date(byAdding: .day, value: 1, to: $0) } == day
+            run = followsPrevious ? run + 1 : 1
+            longest = max(longest, run)
+            previous = day
+        }
+        return longest
     }
 }

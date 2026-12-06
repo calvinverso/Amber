@@ -44,8 +44,9 @@ struct AmberBackground: View {
 
     private var palette: (edge: Color, glow: Color, core: Color, touch: Color) {
         if colorScheme == .dark {
-            // The core is deepened a little so white text on it stays readable.
-            (.black, .amberCrimson, Color.amberEmber.mix(with: .black, by: 0.2), Color.amberHeart.opacity(0.35))
+            // The core is deepened so white text on the glass above it keeps 4.5:1 even where
+            // the blob is brightest (it measured 4.3:1 at 0.2, and 2.9:1 for the gray stat titles).
+            (.black, .amberCrimson, Color.amberEmber.mix(with: .black, by: 0.4), Color.amberHeart.opacity(0.35))
         } else {
             (.white, .amberHeart, Color.amberEmber.mix(with: .white, by: 0.35), Color.amberCrimson.opacity(0.25))
         }
@@ -59,7 +60,7 @@ struct AmberMark: View {
         ZStack {
             Image(.flame)
                 .resizable()
-                .foregroundStyle(LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top))
+                .foregroundStyle(LinearGradient.amberFlame)
             Image(.heart)
                 .resizable()
                 .foregroundStyle(.amberHeart)
@@ -78,6 +79,34 @@ struct AmberMark: View {
     }
 }
 
+/// The big glass button at the bottom of a screen: full width, large, in the accent color.
+struct AmberActionButton: View {
+    let title: LocalizedStringKey
+    let action: () -> Void
+
+    init(_ title: LocalizedStringKey, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    var body: some View {
+        Button {
+            action()
+        } label: {
+            Text(title)
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glassProminent)
+        .controlSize(.large)
+    }
+}
+
+extension LinearGradient {
+    /// The app icon's flame: ember at the bottom rising to crimson at the top.
+    static let amberFlame = LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top)
+}
+
 extension View {
     /// Puts this content on one of Amber's Liquid Glass cards, filling the width it's given.
     func amberCard() -> some View {
@@ -93,6 +122,11 @@ extension View {
         VStack(spacing: 16) {
             Text(verbatim: "DEC '26🔥").font(.largeTitle.bold()).amberCard()
             Text(verbatim: "12 of 14 songs").amberCard()
+            // An empty action is enough for a preview. "Continue" is already in the String
+            // Catalog, so the preview doesn't add a new string.
+            AmberActionButton("Continue") {}
+            AmberActionButton("Continue") {}
+                .disabled(true)
         }
         .padding()
     }

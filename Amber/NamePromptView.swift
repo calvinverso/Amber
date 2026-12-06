@@ -60,15 +60,9 @@ struct NamePromptView: View {
     }
 
     private var continueButton: some View {
-        Button {
+        AmberActionButton("Continue") {
             saveIfNamed()
-        } label: {
-            Text("Continue")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassProminent)
-        .controlSize(.large)
         .disabled(trimmedName.isEmpty)
     }
 

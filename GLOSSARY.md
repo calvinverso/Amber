@@ -15,7 +15,7 @@ _Avoid_: title, playlist name
 ## People and songs
 
 **Person**:
-One of the two people who add **Songs** to the **Month Playlist**. Anyone else who adds a song is ignored.
+One of the two people who add **Songs** to the **Month Playlist**. Anyone else who adds a song is ignored. The app itself calls the other Person "your listening partner"; the words to avoid apply to code, docs, cards and commits, not to what the app says.
 _Avoid_: user, member, collaborator, partner
 
 **Song**:
@@ -51,3 +51,25 @@ _Avoid_: run, chain
 **Days Since**:
 How many days have passed since a **Person** last added a **Song**. Each **Person** has their own, shown when the **Streak** is broken.
 _Avoid_: gap, drought
+
+**Longest Streak**:
+The most days in a row both **People** ever added a **Song**, the running **Streak** included.
+_Avoid_: best streak, record
+
+**Complete Month**:
+A past **Month Playlist** at 100% **Completion**. This month's can't be one until it's over.
+_Avoid_: perfect month, finished month
+
+**Songs Together**:
+Every **Song** both **People** added to **Month Playlists**, **Extra Songs** included.
+_Avoid_: total, library
+
+## Home
+
+**Month Summary**:
+One **Month Playlist** with where it stands: its **Expected Days**, each **Person**'s **Songs** and **Missing**, and its **Completion**.
+_Avoid_: card, tile, row
+
+**Overview**:
+Everything Home shows at once: a **Month Summary** for every **Month Playlist**, newest first, this month's if it exists yet, and the **Streak** with each **Person**'s **Days Since**.
+_Avoid_: dashboard, stats
