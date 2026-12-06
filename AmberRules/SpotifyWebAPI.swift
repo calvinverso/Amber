@@ -159,7 +159,7 @@ final class SpotifyWebAPI: Spotify {
     // MARK: Reading
 
     func me() async throws -> SpotifyProfile {
-        let me: UserJSON = try await get(endpoint("me"))
+        let me: ProfileJSON = try await get(endpoint("me"))
         return SpotifyProfile(id: me.id, name: me.display_name ?? "", imageURL: ImageJSON.biggest(me.images))
     }
 
@@ -172,9 +172,9 @@ final class SpotifyWebAPI: Spotify {
     }
 
     func songs(inPlaylist id: String) async throws -> [Song] {
-        let items: [PlaylistItemJSON] = try await allPages(from: endpoint("playlists/\(id)/items"))
+        let entries: [PlaylistEntryJSON] = try await allPages(from: endpoint("playlists/\(id)/items"))
         // Very old entries can lack who added them or when; they can't count for anyone.
-        return items.compactMap { entry in
+        return entries.compactMap { entry in
             guard let addedBy = entry.added_by?.id, let addedAt = entry.added_at else { return nil }
             return Song(addedBy: addedBy, addedAt: addedAt, title: entry.item?.name ?? "",
                         artist: (entry.item?.artists ?? []).map(\.name).joined(separator: ", "),
@@ -284,7 +284,7 @@ private struct LinksJSON: Decodable {
     let spotify: URL?
 }
 
-private struct UserJSON: Decodable {
+private struct ProfileJSON: Decodable {
     let id: String
     let display_name: String?
     let images: [ImageJSON]?
@@ -297,12 +297,13 @@ private struct PlaylistJSON: Decodable {
     let external_urls: LinksJSON?
 }
 
-private struct PlaylistItemJSON: Decodable {
+/// One entry in a playlist, which Spotify calls an item.
+private struct PlaylistEntryJSON: Decodable {
     struct AddedBy: Decodable {
         let id: String
     }
 
-    struct Item: Decodable {
+    struct SongJSON: Decodable {
         struct Artist: Decodable {
             let name: String
         }
@@ -319,6 +320,6 @@ private struct PlaylistItemJSON: Decodable {
 
     let added_at: Date?
     let added_by: AddedBy?
-    /// The track or episode; `null` once it's gone from Spotify.
-    let item: Item?
+    /// What was added, a song or a podcast episode; `null` once it's gone from Spotify.
+    let item: SongJSON?
 }

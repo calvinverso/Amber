@@ -123,7 +123,7 @@ struct SpotifyWebAPITests {
         let api = api(MemoryTokenStore())
         await #expect(throws: CancellationError.self) {
             try await api.signIn { _ in
-                URL(string: "com.calvinverso.amber://callback?error=access_denied")!
+                try #require(URL(string: "com.calvinverso.amber://callback?error=access_denied"))
             }
         }
         #expect(!api.isSignedIn)
@@ -134,7 +134,7 @@ struct SpotifyWebAPITests {
         let api = api(MemoryTokenStore())
         await #expect(throws: SpotifyError.failed) {
             try await api.signIn { _ in
-                URL(string: "com.calvinverso.amber://callback?code=the-code&state=someone-else")!
+                try #require(URL(string: "com.calvinverso.amber://callback?code=the-code&state=someone-else"))
             }
         }
         #expect(server.requests.isEmpty)
@@ -199,7 +199,7 @@ struct SpotifyWebAPITests {
                                       {"url":"https://i.scdn.co/64","width":64,"height":64}]},
                    "external_urls":{"spotify":"https://open.spotify.com/track/1"}}},
           {"added_at":"2026-12-01T21:00:00Z","added_by":null,"item":{"type":"track","name":"Old"}},
-          {"added_at":"2026-12-02T09:00:00Z","added_by":{"id":"partner"},"item":null}],
+          {"added_at":"2026-12-02T09:00:00Z","added_by":{"id":"other-person"},"item":null}],
          "next":null}
         """#)
 
@@ -209,7 +209,7 @@ struct SpotifyWebAPITests {
             Song(addedBy: "calvin", addedAt: Date(timeIntervalSince1970: 1_796_115_600), title: "Ring of Fire",
                  artist: "Johnny Cash, June Carter", artworkURL: URL(string: "https://i.scdn.co/640"),
                  link: URL(string: "https://open.spotify.com/track/1")),
-            Song(addedBy: "partner", addedAt: Date(timeIntervalSince1970: 1_796_202_000)),
+            Song(addedBy: "other-person", addedAt: Date(timeIntervalSince1970: 1_796_202_000)),
         ])
         #expect(server.requests.first?.url?.absoluteString == "https://api.spotify.com/v1/playlists/a/items?limit=50")
     }
