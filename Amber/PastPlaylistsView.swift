@@ -7,13 +7,20 @@ struct PastPlaylistsView: View {
     let currentMonthID: MonthSummary.ID?
     let name: (String) -> String
 
-    /// Two columns on a normal iPhone, more when unfolded. Grows with the text size, so very
-    /// large text drops to one column.
-    @ScaledMetric(relativeTo: .subheadline) private var minimumColumnWidth = 150.0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Two columns on a normal iPhone, more when unfolded, and one at accessibility text sizes.
+    /// The width doesn't grow with the text below those sizes, so the grid keeps two columns
+    /// on an iPhone up to the largest standard size.
+    private var columns: [GridItem] {
+        dynamicTypeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.adaptive(minimum: 150), spacing: 16)]
+    }
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: minimumColumnWidth), spacing: 16)], spacing: 16) {
+            LazyVGrid(columns: columns, spacing: 16) {
                 ForEach(months) { month in
                     MonthCell(month: month, isCurrent: month.id == currentMonthID, name: name)
                 }
@@ -52,13 +59,17 @@ private struct MonthCell: View {
                     .monospacedDigit()
             }
             ForEach(month.tally.people, id: \.person) { person in
-                HStack {
-                    Text(verbatim: name(person.person))
-                    Spacer()
-                    if person.missing == 0 {
-                        Text("Complete")
-                    } else {
-                        Text("\(person.missing) missing")
+                // Name and result on one line when they fit; on two at large text sizes, so
+                // neither word breaks in the middle.
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        Text(verbatim: name(person.person))
+                        Spacer()
+                        result(of: person)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: name(person.person))
+                        result(of: person)
                     }
                 }
                 .font(.subheadline)
@@ -66,6 +77,15 @@ private struct MonthCell: View {
         }
         .amberTile()
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func result(of person: PersonTally) -> some View {
+        if person.missing == 0 {
+            Text("Complete")
+        } else {
+            Text("\(person.missing) missing")
+        }
     }
 }
 
