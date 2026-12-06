@@ -64,22 +64,19 @@
     "Complete" : {
 
     },
+    "Complete Months" : {
+
+    },
     "Continue" : {
 
     },
     "Current Streak" : {
 
     },
-    "Listening partner" : {
-
-    },
     "Longest Streak" : {
 
     },
     "Make this month's playlist in Spotify and name it like %@. Amber finds it by its name." : {
-
-    },
-    "Months Complete" : {
 
     },
     "No playlist yet" : {
@@ -121,10 +118,16 @@
     "Their name" : {
 
     },
+    "Their Name" : {
+
+    },
     "Their name shows next to their songs. It's kept on this phone only." : {
 
     },
     "Their name shows next to their songs. Spotify doesn't share it, so type it once here." : {
+
+    },
+    "Their name stays on this phone." : {
 
     },
     "This month" : {
@@ -140,9 +143,6 @@
 
     },
     "Your earlier months show up here." : {
-
-    },
-    "Your listening partner's name stays on this phone." : {
 
     }
   },

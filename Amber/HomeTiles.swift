@@ -61,7 +61,7 @@ struct PersonTile: View {
     }
 }
 
-/// A Person's initial in an amber circle, standing in for a photo: Spotify doesn't share
+/// A Person's initial in a red circle, standing in for a photo: Spotify doesn't share
 /// the other Person's picture.
 struct InitialBadge: View {
     let name: String

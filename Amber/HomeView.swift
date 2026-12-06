@@ -142,7 +142,7 @@ struct HomeView: View {
         } value: {
             Text("^[\(overview.activity.longestStreak) day](inflect: true)")
         }
-        StatTile(title: Text("Months Complete")) {
+        StatTile(title: Text("Complete Months")) {
             StatSymbol(name: "checkmark.seal.fill")
         } value: {
             Text("\(overview.completeMonths) of \(overview.pastMonths.count)")

@@ -28,7 +28,7 @@ struct Overview: Hashable, Sendable {
         pastMonths.filter { $0.tally.completion >= 1 }.count
     }
 
-    /// Every Song the People added to Month Playlists, extra Songs included.
+    /// Every Song the People added to Month Playlists, Extra Songs included.
     var songsTogether: Int {
         months.flatMap(\.tally.people).map(\.songCount).reduce(0, +)
     }
