@@ -366,7 +366,7 @@ struct PastPlaylistsTile: View {
                                         .fill(Color.primary.opacity(0.08))
                                         .overlay {
                                             Text("+\(remaining)")
-                                                .font(.headline)
+                                                .font(.title2.bold())
                                         }
                                         .frame(width: proxy.size.width / 2, height: proxy.size.width / 2)
                                         .frame(maxWidth: .infinity, maxHeight: .infinity)
