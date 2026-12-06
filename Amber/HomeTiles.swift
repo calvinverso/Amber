@@ -78,9 +78,15 @@ struct TodaysSongRow: View {
 
     /// Grows with the text size, like the title beside it.
     @ScaledMetric(relativeTo: .body) private var artworkSize = 64.0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: 12) {
+        // At accessibility sizes the cover sits above the title: beside it, the grown cover
+        // squeezes the title to a word per line.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             Artwork(url: song?.artworkURL)
                 .frame(width: artworkSize, height: artworkSize)
             VStack(alignment: .leading, spacing: 2) {
@@ -98,7 +104,7 @@ struct TodaysSongRow: View {
                         .font(.body.weight(.semibold))
                 }
             }
-            .lineLimit(2)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
         }
     }
 }
@@ -179,9 +185,14 @@ struct StatTile<Icon: View, Value: View>: View {
     /// Grows with the text size, like the value beside it.
     @ScaledMetric(relativeTo: .title3) private var iconSize = 32.0
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        // At accessibility sizes the icon sits above the text, so the text gets the full width.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        layout {
             icon
                 .frame(width: iconSize, height: iconSize)
                 .accessibilityHidden(true)

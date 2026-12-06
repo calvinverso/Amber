@@ -9,6 +9,7 @@ struct HomeView: View {
     /// Ties the past playlists tile to the grid it zooms into.
     @Namespace private var zoom
     @State private var isShowingSettings = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         NavigationStack {
@@ -117,12 +118,14 @@ struct HomeView: View {
     }
 
     /// The Streak and the numbers that go with it: in a row when all four fit, two by two
-    /// otherwise. Never three, so the grid splits evenly at iPhone Duo's fold.
+    /// otherwise, one per row at accessibility text sizes. Never three, so the grid splits
+    /// evenly at iPhone Duo's fold.
     private func stats(_ overview: Overview) -> some View {
-        ViewThatFits(in: .horizontal) {
+        let columns = dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        return ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: 16) { statTiles(overview) }
                 .fixedSize(horizontal: false, vertical: true)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: 2),
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: columns),
                       spacing: 16) {
                 statTiles(overview)
             }
