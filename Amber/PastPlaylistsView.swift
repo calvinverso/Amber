@@ -48,15 +48,14 @@ private struct MonthCell: View {
                 .padding(.bottom, 4)
             // Stacked rather than side by side: two columns leave no room for both on one line.
             VStack(alignment: .leading, spacing: 2) {
-                if isCurrent {
-                    Text("This month")
-                        .font(.subheadline.weight(.semibold))
-                }
                 Text(verbatim: month.monthPlaylist.playlist.name)
                     .font(.title3.bold())
-                CompletionText(completion: month.tally.completion)
-                    .font(.headline)
-                    .monospacedDigit()
+                // This month's badge shares the Completion line, so its cell is no taller than
+                // the others. Not on the cover: Spotify doesn't allow anything over its artwork.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { completionLine }
+                    VStack(alignment: .leading, spacing: 4) { completionLine }
+                }
             }
             ForEach(month.tally.people, id: \.person) { person in
                 // Name and result on one line when they fit; on two at large text sizes, so
@@ -77,6 +76,21 @@ private struct MonthCell: View {
         }
         .amberTile()
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var completionLine: some View {
+        CompletionText(completion: month.tally.completion)
+            .font(.headline)
+            .monospacedDigit()
+        if isCurrent {
+            Text("This month")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .background(LinearGradient.amberFlame, in: .capsule)
+        }
     }
 
     @ViewBuilder
