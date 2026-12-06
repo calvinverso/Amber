@@ -18,10 +18,13 @@ final class AmberModel {
         case welcome, namePrompt, home
     }
 
-    /// Why the last fetch didn't fully work, shown on Home with Try again.
+    /// Why the last fetch didn't fully work, shown on Home with Try Again.
     enum LoadError: Equatable {
-        /// Spotify refused one of the Month Playlists (403).
-        case notCollaborator
+        /// Spotify refused these Month Playlists (403): I don't collaborate on them yet.
+        case notCollaborator(playlists: [String])
+        /// Spotify refused my profile or playlists (403): my account isn't allowed in the
+        /// Spotify app Amber signs in through.
+        case notAllowed
         case failed
     }
 
@@ -108,19 +111,21 @@ final class AmberModel {
             let playlists = try await spotify.playlists()
             // Only the Month Playlists' Songs are needed, so only theirs are fetched.
             var songs: [String: [Song]] = [:]
-            var error: LoadError?
+            var refused: [String] = []
             for monthPlaylist in MonthPlaylist.all(in: playlists, now: .now, calendar: calendar) {
                 let id = monthPlaylist.playlist.id
                 do {
                     songs[id] = try await spotify.songs(inPlaylist: id)
-                } catch SpotifyError.notCollaborator {
+                } catch SpotifyError.forbidden {
                     // The other Month Playlists still show; this one counts as empty.
-                    error = .notCollaborator
+                    refused.append(monthPlaylist.playlist.name)
                 }
             }
             show(me: Person(id: profile.id, name: profile.name, imageURL: profile.imageURL),
                  playlists: playlists, songs: songs)
-            loadError = error
+            loadError = refused.isEmpty ? nil : .notCollaborator(playlists: refused)
+        } catch SpotifyError.forbidden {
+            loadError = .notAllowed
         } catch SpotifyError.signedOut {
             signOut()
         } catch is CancellationError {

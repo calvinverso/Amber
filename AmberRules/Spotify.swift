@@ -29,8 +29,9 @@ struct SpotifyProfile: Hashable, Sendable {
 enum SpotifyError: Error, Equatable {
     /// The saved sign-in is gone or Spotify no longer accepts it: sign in again.
     case signedOut
-    /// Spotify refused a playlist's Songs (403): I don't own it or collaborate on it.
-    case notCollaborator
+    /// Spotify refused the request (403). For a playlist's Songs: I don't own it or collaborate
+    /// on it. For my profile or playlists: my account isn't allowed in the Spotify app.
+    case forbidden
     /// Anything else, like no internet or Spotify being down.
     case failed
 }

@@ -40,7 +40,7 @@ final class FakeSpotify: Spotify {
 
     func songs(inPlaylist id: String) async throws -> [Song] {
         if let readError { throw readError }
-        if forbiddenPlaylists.contains(id) { throw SpotifyError.notCollaborator }
+        if forbiddenPlaylists.contains(id) { throw SpotifyError.forbidden }
         return sample.songs[id] ?? []
     }
 }
@@ -192,14 +192,15 @@ struct AmberModelTests {
         #expect(model.overview?.months.isEmpty == false)
     }
 
-    @Test("A Month Playlist Spotify refuses says so, and the others still show")
+    @Test("A Month Playlist Spotify refuses says which, and the others still show")
     func notCollaborator() async {
         spotify.forbiddenPlaylists = ["sample-1"]
+        let name = spotify.sample.playlists.first { $0.id == "sample-1" }?.name ?? ""
         let model = model()
 
         await signIn(model)
 
-        #expect(model.loadError == .notCollaborator)
+        #expect(model.loadError == .notCollaborator(playlists: [name]))
         #expect(model.overview?.currentMonth?.tally.people.first?.songCount ?? 0 > 0)
     }
 
@@ -219,6 +220,17 @@ struct AmberModelTests {
         await model.refresh()
 
         #expect(model.loadError == nil)
+    }
+
+    @Test("When Spotify refuses my profile or playlists, my account isn't allowed in the Spotify app")
+    func notAllowed() async {
+        let model = model()
+        await signIn(model)
+
+        spotify.readError = .forbidden
+        await model.refresh()
+
+        #expect(model.loadError == .notAllowed)
     }
 
     @Test("When Spotify no longer accepts the sign-in, it's back to Welcome")

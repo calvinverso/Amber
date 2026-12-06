@@ -227,11 +227,11 @@ struct SpotifyWebAPITests {
         #expect(server.requests.count == 2)
     }
 
-    @Test("A playlist I don't collaborate on says so")
+    @Test("Spotify refusing a request (403) says so")
     func forbidden() async {
         let api = api(MemoryTokenStore(fresh))
         server.queue(FakeServer.Reply(status: 403))
-        await #expect(throws: SpotifyError.notCollaborator) {
+        await #expect(throws: SpotifyError.forbidden) {
             _ = try await api.songs(inPlaylist: "a")
         }
     }

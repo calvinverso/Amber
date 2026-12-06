@@ -506,10 +506,16 @@ struct LoadErrorTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             switch error {
-            case .notCollaborator:
+            case .notCollaborator(let playlists):
                 Text("You're not a collaborator on this playlist yet")
                     .font(.title3.bold())
-                Text("Ask your listening partner to invite you to it in Spotify, then try again.")
+                // Names which, so a month that counts as empty here isn't a mystery.
+                Text("Spotify won't share \(playlists.formatted(.list(type: .and))) with you. Ask your listening partner to invite you, then try again.")
+                    .font(.subheadline)
+            case .notAllowed:
+                Text("Your Spotify account can't use Amber yet")
+                    .font(.title3.bold())
+                Text("Ask whoever set up Amber to add your account to its Spotify app, then try again.")
                     .font(.subheadline)
             case .failed:
                 Text("Couldn't reach Spotify")

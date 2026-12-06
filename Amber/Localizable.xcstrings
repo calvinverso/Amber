@@ -48,7 +48,7 @@
     "Amber only reads your playlists. It never plays or changes them." : {
 
     },
-    "Ask your listening partner to invite you to it in Spotify, then try again." : {
+    "Ask whoever set up Amber to add your account to its Spotify app, then try again." : {
 
     },
     "Broken" : {
@@ -126,6 +126,9 @@
     "Songs Together" : {
 
     },
+    "Spotify won't share %@ with you. Ask your listening partner to invite you, then try again." : {
+
+    },
     "Tend the flame by expressing your emotions through a single song per day" : {
 
     },
@@ -160,6 +163,9 @@
 
     },
     "Your listening partner's name stays on this phone." : {
+
+    },
+    "Your Spotify account can't use Amber yet" : {
 
     }
   },

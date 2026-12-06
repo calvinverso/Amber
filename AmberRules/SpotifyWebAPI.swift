@@ -233,7 +233,7 @@ final class SpotifyWebAPI: Spotify {
             case 401:
                 throw SpotifyError.signedOut
             case 403:
-                throw SpotifyError.notCollaborator
+                throw SpotifyError.forbidden
             case 429 where rateLimits < 5:
                 rateLimits += 1
                 let seconds = http?.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init) ?? 1
