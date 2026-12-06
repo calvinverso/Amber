@@ -36,6 +36,9 @@
     "^[%lld song](inflect: true) added · up to date" : {
 
     },
+    "+%lld" : {
+
+    },
     "+%lld more today" : {
 
     },

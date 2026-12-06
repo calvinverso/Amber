@@ -326,6 +326,15 @@ struct PastPlaylistsTile: View {
     /// Grows with the text size, so large text gets fewer, wider columns.
     @ScaledMetric(relativeTo: .subheadline) private var minimumColumnWidth = 110.0
 
+    /// Six fill the grid evenly in two or three columns: all six, or five and a count of the rest.
+    private var shown: ArraySlice<MonthSummary> {
+        months.prefix(months.count > 6 ? 5 : 6)
+    }
+
+    private var remaining: Int {
+        months.count - shown.count
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if months.isEmpty {
@@ -334,7 +343,7 @@ struct PastPlaylistsTile: View {
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: minimumColumnWidth), spacing: 12, alignment: .top)],
                           alignment: .leading, spacing: 12) {
-                    ForEach(months.prefix(4)) { month in
+                    ForEach(shown) { month in
                         VStack(alignment: .leading, spacing: 4) {
                             Artwork(url: month.monthPlaylist.playlist.artworkURL, symbol: "music.note.list")
                                 .aspectRatio(1, contentMode: .fit)
@@ -344,6 +353,17 @@ struct PastPlaylistsTile: View {
                                 .font(.subheadline)
                                 .monospacedDigit()
                         }
+                    }
+                    if remaining > 0 {
+                        // The rest, as a count where the sixth cover would be.
+                        LinearGradient.amberFlame
+                            .aspectRatio(1, contentMode: .fit)
+                            .clipShape(.rect(cornerRadius: 4))
+                            .overlay {
+                                Text("+\(remaining)")
+                                    .font(.title.bold())
+                                    .foregroundStyle(.white)
+                            }
                     }
                 }
             }
