@@ -121,14 +121,20 @@ struct HomeView: View {
     /// The Streak and the numbers that go with it: in a row when all four fit, two by two
     /// otherwise, one per row at accessibility text sizes. Never three, so the grid splits
     /// evenly at iPhone Duo's fold.
+    @ViewBuilder
     private func stats(_ overview: Overview) -> some View {
-        let columns = dynamicTypeSize.isAccessibilitySize ? 1 : 2
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 16) { statTiles(overview) }
-                .fixedSize(horizontal: false, vertical: true)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: columns),
-                      spacing: 16) {
-                statTiles(overview)
+        // Text size first: at accessibility sizes four can still fit in a row on a wide screen,
+        // but each would be too narrow for its text.
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 16) { statTiles(overview) }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 16) { statTiles(overview) }
+                    .fixedSize(horizontal: false, vertical: true)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: 2),
+                          spacing: 16) {
+                    statTiles(overview)
+                }
             }
         }
     }
