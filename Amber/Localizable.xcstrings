@@ -17,7 +17,17 @@
     "%lld missing" : {
 
     },
-    "^[%lld day](inflect: true) in a row you both added one" : {
+    "%lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "^[%lld day](inflect: true)" : {
 
     },
     "^[%lld day](inflect: true) so far" : {
@@ -45,16 +55,28 @@
     "Amber only reads your playlists. It never plays or changes them." : {
 
     },
+    "Broken" : {
+
+    },
     "Complete" : {
 
     },
     "Continue" : {
 
     },
+    "Current Streak" : {
+
+    },
     "Listening partner" : {
 
     },
+    "Longest Streak" : {
+
+    },
     "Make this month's playlist in Spotify and name it like %@. Amber finds it by its name." : {
+
+    },
+    "Months Complete" : {
 
     },
     "No playlist yet" : {
@@ -81,7 +103,10 @@
     "Sign out of Spotify?" : {
 
     },
-    "Streak broken" : {
+    "Songs of the Day" : {
+
+    },
+    "Songs Together" : {
 
     },
     "Tend the flame by expressing your emotions through a single song per day" : {
@@ -97,6 +122,9 @@
 
     },
     "This month" : {
+
+    },
+    "Together" : {
 
     },
     "Who's your listening partner?" : {

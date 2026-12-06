@@ -147,27 +147,107 @@ struct StreakTile: View {
     let name: (String) -> String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        StatTile(title: Text("Current Streak")) {
+            AmberFlame()
+        } value: {
             if activity.streak > 0 {
-                Text(verbatim: "🔥 \(activity.streak)")
-                    .font(.largeTitle.bold())
-                Text("^[\(activity.streak) day](inflect: true) in a row you both added one")
-                    .font(.subheadline)
+                Text("^[\(activity.streak) day](inflect: true)")
             } else {
-                Text("Streak broken")
-                    .font(.title3.bold())
-                ForEach(activity.people, id: \.person) { person in
-                    if let days = person.daysSince {
-                        Text("\(name(person.person)): ^[\(days) day](inflect: true) since")
-                    } else {
-                        Text("\(name(person.person)): no songs yet")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Broken")
+                    ForEach(activity.people, id: \.person) { person in
+                        if let days = person.daysSince {
+                            Text("\(name(person.person)): ^[\(days) day](inflect: true) since")
+                        } else {
+                            Text("\(name(person.person)): no songs yet")
+                        }
                     }
+                    .font(.subheadline)
                 }
-                .font(.subheadline)
+            }
+        }
+    }
+}
+
+/// One number on Home, laid out like the Health app's summaries: an icon, then what it
+/// counts in gray above the value.
+struct StatTile<Icon: View, Value: View>: View {
+    let title: Text
+    @ViewBuilder let icon: Icon
+    @ViewBuilder let value: Value
+
+    /// Grows with the text size, like the value beside it.
+    @ScaledMetric(relativeTo: .title3) private var iconSize = 32.0
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            icon
+                .frame(width: iconSize, height: iconSize)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                title
+                    .font(.subheadline)
+                    // Not `.secondary`, which goes dull on glass.
+                    .foregroundStyle(Color.primary.opacity(0.6))
+                value
+                    .font(.title3.bold())
             }
         }
         .amberTile()
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A Stat Tile's icon: an SF Symbol in the flame's colors.
+struct StatSymbol: View {
+    let name: String
+
+    var body: some View {
+        Image(systemName: name)
+            .resizable()
+            .scaledToFit()
+            .amberGlyph()
+    }
+}
+
+/// The app icon's flame with the heart inside, without its white tile.
+struct AmberFlame: View {
+    var body: some View {
+        ZStack {
+            Image(.flame)
+                .resizable()
+                .amberGlyph()
+            Image(.heart)
+                .resizable()
+                .amberGlyph(inner: true)
+        }
+        .scaledToFit()
+        // The shapes come from the icon's 1024-point canvas, where the flame is only 740 points
+        // tall. Scaling by the difference makes it fill its frame like an SF Symbol does; the
+        // flame is centered on the canvas, so it stays centered.
+        .scaleEffect(1024.0 / 740.0)
+    }
+}
+
+/// Colors a small mark on a tile with the icon's flame gradient, or the heart's pink for the
+/// part inside it. In dark mode they swap: the tiles turn red there, and a red mark on them
+/// all but disappears, so the pink goes outside.
+private struct AmberGlyph: ViewModifier {
+    let inner: Bool
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        let usesFlame = (colorScheme == .dark) == inner
+        content.foregroundStyle(usesFlame
+            ? AnyShapeStyle(LinearGradient(colors: [.amberEmber, .amberCrimson], startPoint: .bottom, endPoint: .top))
+            : AnyShapeStyle(Color.amberHeart))
+    }
+}
+
+extension View {
+    /// See `AmberGlyph`. `inner` is for the part drawn inside another mark, like the heart.
+    func amberGlyph(inner: Bool = false) -> some View {
+        modifier(AmberGlyph(inner: inner))
     }
 }
 

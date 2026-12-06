@@ -40,6 +40,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 16) {
             if let current = overview.currentMonth {
                 MonthTile(summary: current)
+                SectionHeading("Songs of the Day")
                 // Side by side when they fit, stacked on narrow screens and at large text sizes.
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 16) { personTiles(current) }
@@ -51,9 +52,8 @@ struct HomeView: View {
                     openSpotify()
                 }
             }
-            StreakTile(activity: overview.activity) { id in
-                model.name(for: id)
-            }
+            SectionHeading("Together")
+            stats(overview)
             pastPlaylists(overview)
         }
     }
@@ -62,6 +62,41 @@ struct HomeView: View {
     private func personTiles(_ current: MonthSummary) -> some View {
         ForEach(current.tally.people, id: \.person) { tally in
             PersonTile(name: model.name(for: tally.person), tally: tally)
+        }
+    }
+
+    /// The Streak and the numbers that go with it: in a row when all four fit, two by two
+    /// otherwise. Never three, so the grid splits evenly at iPhone Duo's fold.
+    private func stats(_ overview: Overview) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 16) { statTiles(overview) }
+                .fixedSize(horizontal: false, vertical: true)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: 2),
+                      spacing: 16) {
+                statTiles(overview)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func statTiles(_ overview: Overview) -> some View {
+        StreakTile(activity: overview.activity) { id in
+            model.name(for: id)
+        }
+        StatTile(title: Text("Longest Streak")) {
+            StatSymbol(name: "trophy.fill")
+        } value: {
+            Text("^[\(overview.activity.longestStreak) day](inflect: true)")
+        }
+        StatTile(title: Text("Months Complete")) {
+            StatSymbol(name: "checkmark.seal.fill")
+        } value: {
+            Text("\(overview.completeMonths) of \(overview.pastMonths.count)")
+        }
+        StatTile(title: Text("Songs Together")) {
+            StatSymbol(name: "music.note.list")
+        } value: {
+            Text(overview.songsTogether, format: .number)
         }
     }
 
