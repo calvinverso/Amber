@@ -44,8 +44,9 @@ struct AmberBackground: View {
 
     private var palette: (edge: Color, glow: Color, core: Color, touch: Color) {
         if colorScheme == .dark {
-            // The core is deepened a little so white text on it stays readable.
-            (.black, .amberCrimson, Color.amberEmber.mix(with: .black, by: 0.2), Color.amberHeart.opacity(0.35))
+            // The core is deepened so white text on the glass above it keeps 4.5:1 even where
+            // the blob is brightest (it measured 4.3:1 at 0.2, and 2.9:1 for the gray stat titles).
+            (.black, .amberCrimson, Color.amberEmber.mix(with: .black, by: 0.4), Color.amberHeart.opacity(0.35))
         } else {
             (.white, .amberHeart, Color.amberEmber.mix(with: .white, by: 0.35), Color.amberCrimson.opacity(0.25))
         }

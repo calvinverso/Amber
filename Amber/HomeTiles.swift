@@ -178,6 +178,7 @@ struct StatTile<Icon: View, Value: View>: View {
 
     /// Grows with the text size, like the value beside it.
     @ScaledMetric(relativeTo: .title3) private var iconSize = 32.0
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -187,8 +188,10 @@ struct StatTile<Icon: View, Value: View>: View {
             VStack(alignment: .leading, spacing: 2) {
                 title
                     .font(.subheadline)
-                    // Not `.secondary`, which goes dull on glass.
-                    .foregroundStyle(Color.primary.opacity(0.6))
+                    // Gray in light mode, like Health; not `.secondary`, which goes dull on glass.
+                    // In dark mode the glass turns red and any gray falls below 4.5:1 on it, so
+                    // the title stays white and only its size and weight set it below the value.
+                    .foregroundStyle(colorScheme == .dark ? Color.primary : Color.primary.opacity(0.6))
                 value
                     .font(.title3.bold())
             }
