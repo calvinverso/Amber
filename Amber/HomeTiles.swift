@@ -151,15 +151,22 @@ struct Artwork: View {
         Group {
             if let url {
                 AsyncImage(url: url) { image in
-                    image.resizable().aspectRatio(contentMode: .fit)
+                    // A cover that isn't square (playlists can have any photo) is fitted, not
+                    // cropped, and centered in the space a square one takes, so every cover
+                    // takes the same room and the text below lines up.
+                    image.resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .clipShape(.rect(cornerRadius: 4))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } placeholder: {
                     placeholder
+                        .clipShape(.rect(cornerRadius: 4))
                 }
             } else {
                 placeholder
+                    .clipShape(.rect(cornerRadius: 4))
             }
         }
-        .clipShape(.rect(cornerRadius: 4))
         .accessibilityHidden(true)
     }
 
