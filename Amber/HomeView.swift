@@ -17,6 +17,12 @@ struct HomeView: View {
             GeometryReader { proxy in
                 if let overview = model.overview {
                     bento(overview, in: proxy)
+                } else if model.loadError != nil {
+                    // The first fetch failed: nothing to show but the error.
+                    pane { loadError }
+                } else {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             // The large title shrinks into the bar as Home scrolls.
@@ -72,7 +78,7 @@ struct HomeView: View {
         }
     }
 
-    /// A scrolling column of tiles, no wider than reads well.
+    /// A scrolling column of tiles, no wider than reads well. Pull down to fetch again.
     private func pane(@ViewBuilder content: () -> some View) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -82,11 +88,25 @@ struct HomeView: View {
             .padding()
             .frame(maxWidth: .infinity)
         }
+        .refreshable {
+            await model.refresh()
+        }
+    }
+
+    /// Why the last fetch didn't work, if it didn't.
+    @ViewBuilder
+    private var loadError: some View {
+        if let error = model.loadError {
+            LoadErrorTile(error: error) {
+                Task { await model.refresh() }
+            }
+        }
     }
 
     /// This month's Month Playlist and each Person's Today's Song.
     @ViewBuilder
     private func thisMonth(_ overview: Overview) -> some View {
+        loadError
         if let current = overview.currentMonth {
             MonthTile(summary: current)
             SectionHeading("Songs of the Day")
@@ -206,15 +226,9 @@ struct HomeView: View {
 }
 
 #Preview("This month") {
-    let model = AmberModel(defaults: UserDefaults(suiteName: "HomePreview")!)
-    model.signIn()
-    model.saveOtherPersonName("Your baby")
-    return HomeView(model: model)
+    HomeView(model: .preview())
 }
 
 #Preview("No playlist yet") {
-    let model = AmberModel(defaults: UserDefaults(suiteName: "HomePreview")!, includesThisMonth: false)
-    model.signIn()
-    model.saveOtherPersonName("Your baby")
-    return HomeView(model: model)
+    HomeView(model: .preview(includesThisMonth: false))
 }

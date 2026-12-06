@@ -357,6 +357,33 @@ struct NoPlaylistTile: View {
     }
 }
 
+/// Why the last fetch from Spotify didn't work, with Try Again.
+struct LoadErrorTile: View {
+    let error: AmberModel.LoadError
+    let tryAgain: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            switch error {
+            case .notCollaborator:
+                Text("You're not a collaborator on this playlist yet")
+                    .font(.title3.bold())
+                Text("Ask your listening partner to invite you to it in Spotify, then try again.")
+                    .font(.subheadline)
+            case .failed:
+                Text("Couldn't reach Spotify")
+                    .font(.title3.bold())
+                Text("Check your connection, then try again.")
+                    .font(.subheadline)
+            }
+            AmberActionButton("Try Again") {
+                tryAgain()
+            }
+        }
+        .amberTile()
+    }
+}
+
 extension View {
     /// A Home tile: an Amber card that fills the height its row gives it, so tiles side by
     /// side line up.

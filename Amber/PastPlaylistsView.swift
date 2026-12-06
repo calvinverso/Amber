@@ -104,9 +104,7 @@ private struct MonthCell: View {
 }
 
 #Preview {
-    let model = AmberModel(defaults: UserDefaults(suiteName: "HomePreview")!)
-    model.signIn()
-    model.saveOtherPersonName("Your baby")
+    let model = AmberModel.preview()
     return NavigationStack {
         PastPlaylistsView(months: model.overview?.months ?? [],
                           currentMonthID: model.overview?.currentMonth?.id) { id in

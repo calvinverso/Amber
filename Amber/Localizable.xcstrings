@@ -58,7 +58,13 @@
     "Amber only reads your playlists. It never plays or changes them." : {
 
     },
+    "Ask your listening partner to invite you to it in Spotify, then try again." : {
+
+    },
     "Broken" : {
+
+    },
+    "Check your connection, then try again." : {
 
     },
     "Complete" : {
@@ -68,6 +74,12 @@
 
     },
     "Continue" : {
+
+    },
+    "Couldn't reach Spotify" : {
+
+    },
+    "Couldn't sign in to Spotify. Check your connection and try again." : {
 
     },
     "Current Streak" : {
@@ -136,7 +148,13 @@
     "Together" : {
 
     },
+    "Try Again" : {
+
+    },
     "Who's your listening partner?" : {
+
+    },
+    "You're not a collaborator on this playlist yet" : {
 
     },
     "Your baby" : {
