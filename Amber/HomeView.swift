@@ -178,6 +178,11 @@ struct HomeView: View {
             }
         }
         .buttonStyle(.plain)
+        // Just the name: reading every cover's name and Completion makes a long button, and the
+        // grid it opens says it all again.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Past Playlists"))
+        .accessibilityAddTraits(.isButton)
         .accessibilityHint(Text("Opens all past playlists"))
     }
 
