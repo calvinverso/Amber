@@ -361,14 +361,23 @@ struct NoPlaylistTile: View {
     let example: String
     let openSpotify: () -> Void
 
+    /// See `SpotifyLinkText`.
+    @AppStorage(OpenURLAction.spotifyIsMissingKey) private var spotifyIsMissing = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("No playlist yet")
                 .font(.title2.bold())
             Text("Make this month's playlist in Spotify and name it like \(example). Amber finds it by its name.")
                 .font(.subheadline)
-            AmberActionButton("Open Spotify") {
-                openSpotify()
+            if spotifyIsMissing {
+                AmberActionButton("Get Spotify Free") {
+                    openSpotify()
+                }
+            } else {
+                AmberActionButton("Open Spotify") {
+                    openSpotify()
+                }
             }
         }
         .amberTile()
@@ -393,7 +402,7 @@ struct SpotifyAttribution: View {
                     .scaledToFit()
                     .frame(height: logoHeight)
                     .accessibilityHidden(true)
-                Text("Open Spotify")
+                SpotifyLinkText()
                     .font(.footnote.weight(.semibold))
             }
             // Clear space of half the logo's height on every side.
@@ -404,12 +413,33 @@ struct SpotifyAttribution: View {
     }
 }
 
+/// The words on a link to Spotify, as Spotify requires: "Open Spotify" when the app is there,
+/// "Get Spotify Free" when it isn't. Whether it's there is only learned by trying to open it
+/// (iOS 27 deprecates checking first), so it starts as "Open Spotify" and is kept in
+/// `spotifyIsMissing`.
+struct SpotifyLinkText: View {
+    @AppStorage(OpenURLAction.spotifyIsMissingKey) private var spotifyIsMissing = false
+
+    var body: some View {
+        if spotifyIsMissing {
+            Text("Get Spotify Free")
+        } else {
+            Text("Open Spotify")
+        }
+    }
+}
+
 extension OpenURLAction {
-    /// Opens the Spotify app, or Spotify on the web if the app isn't installed.
+    static let spotifyIsMissingKey = "spotifyIsMissing"
+
+    /// Opens the Spotify app, or Spotify in the App Store if the app isn't installed, and
+    /// remembers which, so links read "Open Spotify" or "Get Spotify Free".
     func openSpotify() {
-        guard let app = URL(string: "spotify:"), let web = URL(string: "https://open.spotify.com") else { return }
+        guard let app = URL(string: "spotify:"),
+              let appStore = URL(string: "https://apps.apple.com/app/id324684580") else { return }
         callAsFunction(app) { opened in
-            if !opened { callAsFunction(web) }
+            UserDefaults.standard.set(!opened, forKey: Self.spotifyIsMissingKey)
+            if !opened { callAsFunction(appStore) }
         }
     }
 }
