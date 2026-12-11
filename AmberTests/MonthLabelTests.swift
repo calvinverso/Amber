@@ -67,4 +67,16 @@ struct MonthLabelTests {
     func realTypedNames(name: String, month: Month) {
         #expect(MonthLabel.month(fromPlaylistName: name) == month)
     }
+
+    @Test("A written Month Label looks like DEC '26🔥")
+    func writtenLabel() {
+        #expect(MonthLabel.label(for: Month(year: 2026, month: 12)) == "DEC '26🔥")
+        #expect(MonthLabel.label(for: Month(year: 2027, month: 1), emoji: "❤️") == "JAN '27❤️")
+    }
+
+    @Test("Every written Month Label reads back as its month", arguments: 1...12)
+    func writtenLabelReadsBack(month: Int) {
+        let month = Month(year: 2027, month: month)
+        #expect(MonthLabel.month(fromPlaylistName: MonthLabel.label(for: month)) == month)
+    }
 }

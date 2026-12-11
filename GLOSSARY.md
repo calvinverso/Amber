@@ -15,7 +15,7 @@ _Avoid_: title, playlist name
 ## People and songs
 
 **Person**:
-One of the two people who add **Songs** to the **Month Playlist**. Anyone else who adds a song is ignored. The app itself calls the other Person "your listening partner"; the words to avoid apply to code, docs, cards and commits, not to what the app says.
+One of the two people who add **Songs** to the **Month Playlist**. The other Person is whoever else added the most **Songs** across all **Month Playlists**; on a tie, whoever added first. Anyone else who adds a song is ignored. The app itself calls the other Person "your listening partner"; the words to avoid apply to code, docs, cards and commits, not to what the app says.
 _Avoid_: user, member, collaborator, partner
 
 **Song**:
@@ -71,5 +71,5 @@ One **Month Playlist** with where it stands: its **Expected Days**, each **Perso
 _Avoid_: card, tile, row
 
 **Overview**:
-Everything Home shows at once: a **Month Summary** for every **Month Playlist**, newest first, this month's if it exists yet, and the **Streak** with each **Person**'s **Days Since**.
+Everything Home shows at once: both **People**, a **Month Summary** for every **Month Playlist**, newest first, this month's if it exists yet, the **Streak** with each **Person**'s **Days Since**, and which **Month Playlists** Spotify refused.
 _Avoid_: dashboard, stats

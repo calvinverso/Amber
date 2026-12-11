@@ -2,7 +2,7 @@ import Foundation
 
 /// How recently a Person added a Song, across every Month Playlist.
 struct PersonActivity: Hashable, Sendable {
-    let person: String
+    let person: Person
     /// Days since this Person's latest Song, or `nil` if they never added one.
     let daysSince: Int?
 }
@@ -16,10 +16,10 @@ struct Activity: Hashable, Sendable {
     let longestStreak: Int
     let people: [PersonActivity]
 
-    init(songs: [Song], people: [String], now: Date, calendar: Calendar) {
+    init(songs: [Song], people: [Person], now: Date, calendar: Calendar) {
         // The calendar days (as their first instant) on which each Person added a Song.
         let daysAdded = people.map { person in
-            Set(songs.filter { $0.addedBy == person }.map { calendar.startOfDay(for: $0.addedAt) })
+            Set(songs.filter(person.added).map { calendar.startOfDay(for: $0.addedAt) })
         }
         let bothAdded = daysAdded.dropFirst().reduce(daysAdded.first ?? []) { $0.intersection($1) }
 

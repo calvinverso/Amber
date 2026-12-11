@@ -1,15 +1,6 @@
 import Foundation
 import Observation
 
-/// One of the two People as the screens show them.
-struct Person: Hashable, Identifiable {
-    /// Their Spotify user ID, which Songs' `addedBy` points to.
-    let id: String
-    let name: String
-    /// Their Spotify profile photo. Only mine: Spotify no longer shares other people's profiles.
-    var imageURL: URL? = nil
-}
-
 /// What the app is showing and the data behind it, read from Spotify. The screens only ever
 /// talk to this.
 @Observable
@@ -20,16 +11,15 @@ final class AmberModel {
 
     /// Why the last fetch didn't fully work, shown on Home with Try Again.
     enum LoadError: Equatable {
-        /// Spotify refused these Month Playlists (403): I don't collaborate on them yet.
-        case notCollaborator(playlists: [String])
-        /// Spotify refused my profile or playlists (403): my account isn't allowed in the
-        /// Spotify app Amber signs in through.
+        /// Spotify refused these Month Playlists: I'm not invited to them yet.
+        case refused(playlists: [Playlist])
+        /// Spotify refused my profile or playlists: my account isn't allowed in the Spotify app
+        /// Amber signs in through.
         case notAllowed
         case failed
     }
 
     private(set) var screen: Screen = .welcome
-    private(set) var me: Person?
     private(set) var overview: Overview?
     private(set) var loadError: LoadError?
     /// True when signing in didn't work, so Welcome can say so.
@@ -42,31 +32,23 @@ final class AmberModel {
         didSet { defaults.set(otherPersonName, forKey: Self.otherPersonNameKey) }
     }
 
-    /// Only the two People add Songs to the Month Playlists, so whoever isn't me is the other
-    /// Person. Empty until they've added one.
-    private var otherPersonID = ""
+    /// The last fetch, kept so a new name shows without fetching again.
+    private var lastFetch: SpotifyFetch?
     private var isRefreshing = false
     private let spotify: any Spotify
     private let defaults: UserDefaults
     private let calendar: Calendar
+    private let now: () -> Date
 
     private static let otherPersonNameKey = "otherPersonName"
 
-    init(spotify: any Spotify, defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+    init(spotify: any Spotify, defaults: UserDefaults = .standard, calendar: Calendar = .current,
+         now: @escaping () -> Date = { .now }) {
         self.spotify = spotify
         self.defaults = defaults
         self.calendar = calendar
+        self.now = now
         otherPersonName = defaults.string(forKey: Self.otherPersonNameKey) ?? ""
-    }
-
-    /// Me first, then the other Person.
-    var people: [Person] {
-        guard let me else { return [] }
-        return [me, Person(id: otherPersonID, name: otherPersonName)]
-    }
-
-    func name(for personID: String) -> String {
-        people.first { $0.id == personID }?.name ?? ""
     }
 
     /// At launch: straight to Home and a fetch if a sign-in is saved, Welcome otherwise.
@@ -95,9 +77,26 @@ final class AmberModel {
         screen = otherPersonName.isEmpty ? .namePrompt : .home
     }
 
-    func saveOtherPersonName(_ name: String) {
-        otherPersonName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// True when `name` is more than spaces, so it can be saved as the other Person's name.
+    static func canSave(otherPersonName name: String) -> Bool {
+        !trimmed(name).isEmpty
+    }
+
+    /// Trims `name`, keeps it and goes Home. A name that's only spaces isn't saved; returns
+    /// whether it was.
+    @discardableResult
+    func saveOtherPersonName(_ name: String) -> Bool {
+        guard Self.canSave(otherPersonName: name) else { return false }
+        otherPersonName = Self.trimmed(name)
         screen = .home
+        if let lastFetch {
+            show(lastFetch)
+        }
+        return true
+    }
+
+    private static func trimmed(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// Fetches everything from Spotify again and works the Overview out as of now. On launch,
@@ -107,27 +106,14 @@ final class AmberModel {
         isRefreshing = true
         defer { isRefreshing = false }
         do {
-            let profile = try await spotify.me()
-            let playlists = try await spotify.playlists()
-            // Only the Month Playlists' Songs are needed, so only theirs are fetched.
-            var songs: [String: [Song]] = [:]
-            var refused: [String] = []
-            for monthPlaylist in MonthPlaylist.all(in: playlists, now: .now, calendar: calendar) {
-                let id = monthPlaylist.playlist.id
-                do {
-                    songs[id] = try await spotify.songs(inPlaylist: id)
-                } catch SpotifyError.forbidden {
-                    // The other Month Playlists still show; this one counts as empty.
-                    refused.append(monthPlaylist.playlist.name)
-                }
-            }
-            show(me: Person(id: profile.id, name: profile.name, imageURL: profile.imageURL),
-                 playlists: playlists, songs: songs)
-            loadError = refused.isEmpty ? nil : .notCollaborator(playlists: refused)
-        } catch SpotifyError.forbidden {
+            let fetch = try await SpotifyFetch.load(from: spotify, now: now(), calendar: calendar)
+            show(fetch)
+            loadError = fetch.refused.isEmpty ? nil : .refused(playlists: fetch.refused)
+        } catch SpotifyError.notAllowed {
             loadError = .notAllowed
         } catch SpotifyError.signedOut {
-            signOut()
+            // Spotify has already forgotten the sign-in.
+            showSignedOut()
         } catch is CancellationError {
             // Leave what's showing.
         } catch {
@@ -135,19 +121,20 @@ final class AmberModel {
         }
     }
 
-    /// Shows these playlists and Songs as of now. `songs` maps a playlist's ID to its Songs.
-    func show(me: Person, playlists: [Playlist], songs: [String: [Song]]) {
-        self.me = me
-        otherPersonID = songs.values.joined().first { $0.addedBy != me.id }?.addedBy ?? ""
-        overview = Overview(playlists: playlists, songs: songs, people: people.map(\.id), now: .now,
-                            calendar: calendar)
+    /// Works the Overview out from `fetch`, with the other Person's name as it is now.
+    func show(_ fetch: SpotifyFetch) {
+        lastFetch = fetch
+        overview = Overview(fetch, otherPersonName: otherPersonName, calendar: calendar)
     }
 
     /// Keeps the other Person's name: it belongs to this phone, not to the sign-in.
     func signOut() {
         spotify.signOut()
-        me = nil
-        otherPersonID = ""
+        showSignedOut()
+    }
+
+    private func showSignedOut() {
+        lastFetch = nil
         overview = nil
         loadError = nil
         screen = .welcome

@@ -6,6 +6,8 @@ struct MonthTallyTests {
     let calendar = TestCalendar.amsterdam
 
     let december = Month(year: 2026, month: 12)
+    let ana = Person(spotifyID: "ana", name: "Ana")
+    let beto = Person(spotifyID: "beto", name: "Beto")
 
     /// A day in December 2026 unless `month` or `year` say otherwise.
     func date(_ day: Int, hour: Int = 12, minute: Int = 0, month: Int = 12, year: Int = 2026) -> Date {
@@ -21,7 +23,7 @@ struct MonthTallyTests {
     func missingIsDaysSoFarMinusSongs() {
         let tally = MonthTally(
             songs: songs(by: "ana", days: 7) + songs(by: "beto", days: 10),
-            month: december, people: ["ana", "beto"], now: date(10), calendar: calendar
+            month: december, people: [ana, beto], now: date(10), calendar: calendar
         )
 
         #expect(tally.expectedDays == 10)
@@ -33,7 +35,7 @@ struct MonthTallyTests {
     func pastMonthExpectsEveryDay() {
         let tally = MonthTally(
             songs: songs(by: "ana", days: 31) + songs(by: "beto", days: 29),
-            month: december, people: ["ana", "beto"], now: date(5, month: 1, year: 2027), calendar: calendar
+            month: december, people: [ana, beto], now: date(5, month: 1, year: 2027), calendar: calendar
         )
 
         #expect(tally.expectedDays == 31)
@@ -45,7 +47,7 @@ struct MonthTallyTests {
     func completionCapsEachPerson() {
         let tally = MonthTally(
             songs: songs(by: "ana", days: 7) + songs(by: "beto", days: 12) + songs(by: "friend", days: 3),
-            month: december, people: ["ana", "beto"], now: date(10), calendar: calendar
+            month: december, people: [ana, beto], now: date(10), calendar: calendar
         )
 
         #expect(tally.completion == 0.85)
@@ -56,7 +58,7 @@ struct MonthTallyTests {
     func completeMonthIsFull() {
         let tally = MonthTally(
             songs: songs(by: "ana", days: 31) + songs(by: "beto", days: 31),
-            month: december, people: ["ana", "beto"], now: date(5, month: 1, year: 2027), calendar: calendar
+            month: december, people: [ana, beto], now: date(5, month: 1, year: 2027), calendar: calendar
         )
 
         #expect(tally.completion == 1)
@@ -72,7 +74,7 @@ struct MonthTallyTests {
                 latest,
                 Song(addedBy: "ana", addedAt: date(10, hour: 13)),
             ] + songs(by: "beto", days: 9) + [lastNight],
-            month: december, people: ["ana", "beto"], now: date(10, hour: 20), calendar: calendar
+            month: december, people: [ana, beto], now: date(10, hour: 20), calendar: calendar
         )
 
         #expect(tally.people.map(\.todaysSong) == [latest, nil])
@@ -83,7 +85,7 @@ struct MonthTallyTests {
     func firstOfTheMonth() {
         let tally = MonthTally(
             songs: songs(by: "ana", days: 1),
-            month: december, people: ["ana", "beto"], now: date(1, hour: 8), calendar: calendar
+            month: december, people: [ana, beto], now: date(1, hour: 8), calendar: calendar
         )
 
         #expect(tally.expectedDays == 1)
@@ -92,7 +94,7 @@ struct MonthTallyTests {
 
     @Test("A month with no songs has everyone Missing")
     func monthWithNoSongs() {
-        let tally = MonthTally(songs: [], month: december, people: ["ana", "beto"], now: date(3), calendar: calendar)
+        let tally = MonthTally(songs: [], month: december, people: [ana, beto], now: date(3), calendar: calendar)
 
         #expect(tally.people.map(\.missing) == [3, 3])
         #expect(tally.completion == 0)
@@ -105,7 +107,7 @@ struct MonthTallyTests {
     func lastDayOfTheMonth(day: Int, hour: Int, minute: Int, month: Int, year: Int) {
         let tally = MonthTally(
             songs: songs(by: "ana", days: 31),
-            month: december, people: ["ana", "beto"],
+            month: december, people: [ana, beto],
             now: date(day, hour: hour, minute: minute, month: month, year: year), calendar: calendar
         )
 

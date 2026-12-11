@@ -36,16 +36,13 @@ struct CompletionText: View {
 
 /// One Person this month: Today's Song first, then their Songs and how many they're Missing.
 struct PersonTile: View {
-    let name: String
-    /// Their Spotify profile photo; only mine, since Spotify doesn't share the other Person's.
-    var imageURL: URL? = nil
     let tally: PersonTally
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                PersonBadge(name: name, imageURL: imageURL)
-                Text(verbatim: name)
+                PersonBadge(name: tally.person.name, imageURL: tally.person.imageURL)
+                Text(verbatim: tally.person.name)
                     .font(.title3.bold())
             }
             TodaysSongRow(song: tally.todaysSong, extraSongs: tally.extraSongs)
@@ -506,11 +503,11 @@ struct LoadErrorTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             switch error {
-            case .notCollaborator(let playlists):
+            case .refused(let playlists):
                 Text("You're not a collaborator on this playlist yet")
                     .font(.title3.bold())
                 // Names which, so a month that counts as empty here isn't a mystery.
-                Text("Spotify won't share \(playlists.formatted(.list(type: .and))) with you. Ask your listening partner to invite you, then try again.")
+                Text("Spotify won't share \(playlists.map(\.name).formatted(.list(type: .and))) with you. Ask your listening partner to invite you, then try again.")
                     .font(.subheadline)
             case .notAllowed:
                 Text("Your Spotify account can't use Amber yet")

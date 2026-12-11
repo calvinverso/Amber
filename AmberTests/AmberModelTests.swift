@@ -9,8 +9,12 @@ final class FakeSpotify: Spotify {
     var signInError: (any Error)?
     /// Thrown by every read, like no internet.
     var readError: SpotifyError?
-    /// Playlists whose Songs Spotify refuses (403).
+    /// Playlists whose Songs Spotify refuses.
     var forbiddenPlaylists: Set<String> = []
+    /// Handed out after the sample's playlists.
+    var extraPlaylists: [Playlist] = []
+    /// The playlists whose Songs were asked for, in order.
+    private(set) var songRequests: [String] = []
     private(set) var signedOut = false
 
     init(sample: SampleData, isSignedIn: Bool = false) {
@@ -29,19 +33,29 @@ final class FakeSpotify: Spotify {
     }
 
     func me() async throws -> SpotifyProfile {
-        if let readError { throw readError }
+        try throwReadError()
         return SpotifyProfile(id: sample.me.id, name: sample.me.name, imageURL: URL(string: "https://i.scdn.co/me"))
     }
 
     func playlists() async throws -> [Playlist] {
-        if let readError { throw readError }
-        return sample.playlists
+        try throwReadError()
+        return sample.playlists + extraPlaylists
     }
 
     func songs(inPlaylist id: String) async throws -> [Song] {
-        if let readError { throw readError }
-        if forbiddenPlaylists.contains(id) { throw SpotifyError.forbidden }
+        try throwReadError()
+        songRequests.append(id)
+        if forbiddenPlaylists.contains(id) { throw SpotifyError.playlistRefused }
         return sample.songs[id] ?? []
+    }
+
+    /// Like the real one, a sign-in Spotify no longer accepts is forgotten before it says so.
+    private func throwReadError() throws {
+        guard let readError else { return }
+        if readError == .signedOut {
+            isSignedIn = false
+        }
+        throw readError
     }
 }
 
@@ -49,10 +63,12 @@ final class FakeSpotify: Spotify {
 struct AmberModelTests {
     /// Storage of its own for each test, so nothing touches the phone's real saved name.
     let defaults = UserDefaults(suiteName: "AmberModelTests-\(UUID().uuidString)")!
-    let spotify = FakeSpotify(sample: SampleData(calendar: TestCalendar.amsterdam))
+    /// "Now" for every test: the evening of 10 December 2026.
+    static let now = TestCalendar.amsterdam.date(2026, 12, 10, hour: 20)
+    let spotify = FakeSpotify(sample: SampleData(now: Self.now, calendar: TestCalendar.amsterdam))
 
     func model() -> AmberModel {
-        AmberModel(spotify: spotify, defaults: defaults, calendar: TestCalendar.amsterdam)
+        AmberModel(spotify: spotify, defaults: defaults, calendar: TestCalendar.amsterdam, now: { Self.now })
     }
 
     /// Signs in on Spotify's page without anything to tap.
@@ -69,7 +85,7 @@ struct AmberModelTests {
 
         #expect(model.screen == .namePrompt)
         #expect(model.overview != nil)
-        #expect(model.me?.imageURL == URL(string: "https://i.scdn.co/me"))
+        #expect(model.overview?.people.first?.imageURL == URL(string: "https://i.scdn.co/me"))
     }
 
     @Test("Signing in with a saved name goes straight to Home")
@@ -139,31 +155,38 @@ struct AmberModelTests {
         #expect(self.model().otherPersonName == "Ana")
     }
 
-    @Test("People lists me first, then whoever else added Songs, by their typed name")
-    func peopleListsMeFirst() async {
+    @Test("A name that's only spaces isn't saved")
+    func blankNameIsNotSaved() async {
         let model = model()
-        #expect(model.people.isEmpty)
-
         await signIn(model)
-        model.saveOtherPersonName("Ana")
 
-        #expect(model.people.map(\.name) == ["Calvin", "Ana"])
-        #expect(model.people.map(\.id) == ["sample-me", "sample-other"])
-        #expect(model.name(for: "sample-other") == "Ana")
+        #expect(!AmberModel.canSave(otherPersonName: " \n"))
+        #expect(!model.saveOtherPersonName(" \n"))
+        #expect(model.screen == .namePrompt)
+        #expect(model.otherPersonName.isEmpty)
     }
 
-    @Test("Before the other Person adds a Song, they still show, with nothing counted")
-    func otherPersonWithoutSongs() throws {
+    @Test("A new name shows on Home straight away, without fetching again")
+    func renameShowsStraightAway() async {
         let model = model()
+        await signIn(model)
         model.saveOtherPersonName("Ana")
-        let me = Person(id: "me", name: "Calvin")
-        // This month's playlist, whenever the test runs.
-        let thisMonth = try #require(SampleData(calendar: TestCalendar.amsterdam).playlists.first { $0.id == "sample-0" })
+        let requests = spotify.songRequests.count
 
-        model.show(me: me, playlists: [thisMonth], songs: [thisMonth.id: [Song(addedBy: "me", addedAt: .now)]])
+        model.saveOtherPersonName("Bea")
 
-        #expect(model.people.map(\.name) == ["Calvin", "Ana"])
-        #expect(model.overview?.currentMonth?.tally.people.last?.songCount == 0)
+        #expect(model.overview?.people.map(\.name) == ["Calvin", "Bea"])
+        #expect(model.overview?.currentMonth?.tally.people.map(\.person.name) == ["Calvin", "Bea"])
+        #expect(spotify.songRequests.count == requests)
+    }
+
+    @Test("Refreshing works the Overview out as of the model's clock")
+    func refreshUsesTheClock() async {
+        let model = model()
+        await signIn(model)
+
+        #expect(model.overview?.thisMonth == Month(year: 2026, month: 12))
+        #expect(model.overview?.currentMonth?.tally.expectedDays == 10)
     }
 
     @Test("Signing out goes back to Welcome, forgets the sign-in and keeps the other Person's name")
@@ -175,32 +198,20 @@ struct AmberModelTests {
         model.signOut()
 
         #expect(model.screen == .welcome)
-        #expect(model.me == nil)
         #expect(model.overview == nil)
         #expect(spotify.signedOut)
         #expect(model.otherPersonName == "Ana")
     }
 
-    @Test("Without this month's playlist there's no current month yet")
-    func noPlaylistYet() async {
-        spotify.sample = SampleData(calendar: TestCalendar.amsterdam, includesThisMonth: false)
-        let model = model()
-
-        await signIn(model)
-
-        #expect(model.overview?.currentMonth == nil)
-        #expect(model.overview?.months.isEmpty == false)
-    }
-
     @Test("A Month Playlist Spotify refuses says which, and the others still show")
-    func notCollaborator() async {
+    func refusedPlaylist() async throws {
         spotify.forbiddenPlaylists = ["sample-1"]
-        let name = spotify.sample.playlists.first { $0.id == "sample-1" }?.name ?? ""
+        let refused = try #require(spotify.sample.playlists.first { $0.id == "sample-1" })
         let model = model()
 
         await signIn(model)
 
-        #expect(model.loadError == .notCollaborator(playlists: [name]))
+        #expect(model.loadError == .refused(playlists: [refused]))
         #expect(model.overview?.currentMonth?.tally.people.first?.songCount ?? 0 > 0)
     }
 
@@ -227,7 +238,7 @@ struct AmberModelTests {
         let model = model()
         await signIn(model)
 
-        spotify.readError = .forbidden
+        spotify.readError = .notAllowed
         await model.refresh()
 
         #expect(model.loadError == .notAllowed)
@@ -243,5 +254,6 @@ struct AmberModelTests {
 
         #expect(model.screen == .welcome)
         #expect(model.overview == nil)
+        #expect(!spotify.isSignedIn)
     }
 }

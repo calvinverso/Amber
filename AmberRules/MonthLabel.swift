@@ -18,14 +18,21 @@ extension Month {
     }
 }
 
-/// Reads a Month Label: `MMM 'YY` and one emoji, like `DEC '26🔥`. The month can be in any
-/// capitalization. Forgiving where names are really typed on an iPhone: one or more spaces
-/// before the quote, any of `'`, `’` or `‘` (Smart Punctuation types `‘` after a space), and
-/// spaces before the emoji.
+/// Reads and writes a Month Label: `MMM 'YY` and one emoji, like `DEC '26🔥`. Reading takes the
+/// month in any capitalization, and is forgiving where names are really typed on an iPhone: one
+/// or more spaces before the quote, any of `'`, `’` or `‘` (Smart Punctuation types `‘` after a
+/// space), and spaces before the emoji.
 enum MonthLabel {
     private static let monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
                                      "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
     private static let quotes: Set<Character> = ["'", "’", "‘"]
+
+    /// The Month Label for `month`, like `DEC '26🔥`.
+    static func label(for month: Month, emoji: Character = "🔥") -> String {
+        let monthName = monthNames.indices.contains(month.month - 1) ? monthNames[month.month - 1] : ""
+        let year = String(format: "%02d", month.year % 100)
+        return "\(monthName) '\(year)\(emoji)"
+    }
 
     static func month(fromPlaylistName name: String) -> Month? {
         var rest = Substring(name)
