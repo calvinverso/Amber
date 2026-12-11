@@ -71,5 +71,5 @@ One **Month Playlist** with where it stands: its **Expected Days**, each **Perso
 _Avoid_: card, tile, row
 
 **Overview**:
-Everything Home shows at once: a **Month Summary** for every **Month Playlist**, newest first, this month's if it exists yet, and the **Streak** with each **Person**'s **Days Since**.
+Everything Home shows at once: both **People**, a **Month Summary** for every **Month Playlist**, newest first, this month's if it exists yet, the **Streak** with each **Person**'s **Days Since**, and which **Month Playlists** Spotify refused.
 _Avoid_: dashboard, stats

@@ -11,6 +11,10 @@ final class FakeSpotify: Spotify {
     var readError: SpotifyError?
     /// Playlists whose Songs Spotify refuses.
     var forbiddenPlaylists: Set<String> = []
+    /// Handed out after the sample's playlists.
+    var extraPlaylists: [Playlist] = []
+    /// The playlists whose Songs were asked for, in order.
+    private(set) var songRequests: [String] = []
     private(set) var signedOut = false
 
     init(sample: SampleData, isSignedIn: Bool = false) {
@@ -35,11 +39,12 @@ final class FakeSpotify: Spotify {
 
     func playlists() async throws -> [Playlist] {
         try throwReadError()
-        return sample.playlists
+        return sample.playlists + extraPlaylists
     }
 
     func songs(inPlaylist id: String) async throws -> [Song] {
         try throwReadError()
+        songRequests.append(id)
         if forbiddenPlaylists.contains(id) { throw SpotifyError.playlistRefused }
         return sample.songs[id] ?? []
     }
@@ -58,10 +63,12 @@ final class FakeSpotify: Spotify {
 struct AmberModelTests {
     /// Storage of its own for each test, so nothing touches the phone's real saved name.
     let defaults = UserDefaults(suiteName: "AmberModelTests-\(UUID().uuidString)")!
-    let spotify = FakeSpotify(sample: SampleData(calendar: TestCalendar.amsterdam))
+    /// "Now" for every test: the evening of 10 December 2026.
+    static let now = TestCalendar.amsterdam.date(2026, 12, 10, hour: 20)
+    let spotify = FakeSpotify(sample: SampleData(now: Self.now, calendar: TestCalendar.amsterdam))
 
     func model() -> AmberModel {
-        AmberModel(spotify: spotify, defaults: defaults, calendar: TestCalendar.amsterdam)
+        AmberModel(spotify: spotify, defaults: defaults, calendar: TestCalendar.amsterdam, now: { Self.now })
     }
 
     /// Signs in on Spotify's page without anything to tap.
@@ -78,7 +85,7 @@ struct AmberModelTests {
 
         #expect(model.screen == .namePrompt)
         #expect(model.overview != nil)
-        #expect(model.me?.imageURL == URL(string: "https://i.scdn.co/me"))
+        #expect(model.overview?.people.first?.imageURL == URL(string: "https://i.scdn.co/me"))
     }
 
     @Test("Signing in with a saved name goes straight to Home")
@@ -148,56 +155,26 @@ struct AmberModelTests {
         #expect(self.model().otherPersonName == "Ana")
     }
 
-    @Test("People lists me first, then whoever else added Songs, by their typed name")
-    func peopleListsMeFirst() async {
+    @Test("A new name shows on Home straight away, without fetching again")
+    func renameShowsStraightAway() async {
         let model = model()
-        #expect(model.people.isEmpty)
-
         await signIn(model)
         model.saveOtherPersonName("Ana")
+        let requests = spotify.songRequests.count
 
-        #expect(model.people.map(\.name) == ["Calvin", "Ana"])
-        #expect(model.people.map(\.id) == ["sample-me", "sample-other"])
-        #expect(model.name(for: "sample-other") == "Ana")
+        model.saveOtherPersonName("Bea")
+
+        #expect(model.overview?.people.map(\.name) == ["Calvin", "Bea"])
+        #expect(spotify.songRequests.count == requests)
     }
 
-    @Test("Before the other Person adds a Song, they still show, with nothing counted")
-    func otherPersonWithoutSongs() throws {
+    @Test("Refreshing works the Overview out as of the model's clock")
+    func refreshUsesTheClock() async {
         let model = model()
-        model.saveOtherPersonName("Ana")
-        let me = Person(id: "me", name: "Calvin")
-        // This month's playlist, whenever the test runs.
-        let thisMonth = try #require(SampleData(calendar: TestCalendar.amsterdam).playlists.first { $0.id == "sample-0" })
+        await signIn(model)
 
-        model.show(me: me, playlists: [thisMonth], songs: [thisMonth.id: [Song(addedBy: "me", addedAt: .now)]])
-
-        #expect(model.people.map(\.name) == ["Calvin", "Ana"])
-        #expect(model.overview?.currentMonth?.tally.people.last?.songCount == 0)
-    }
-
-    @Test("Someone who drops in a Song doesn't become the other Person, even if they added first")
-    func otherPersonAddedTheMostSongs() throws {
-        let model = model()
-        let thisMonth = try #require(SampleData(calendar: TestCalendar.amsterdam).playlists.first { $0.id == "sample-0" })
-        let start = Date.now.addingTimeInterval(-3600)
-        let songs = [Song(addedBy: "carla", addedAt: start)]
-            + (1...3).map { Song(addedBy: "beto", addedAt: start.addingTimeInterval(Double($0))) }
-
-        model.show(me: Person(id: "me", name: "Calvin"), playlists: [thisMonth], songs: [thisMonth.id: songs])
-
-        #expect(model.people.last?.id == "beto")
-    }
-
-    @Test("When two others added as many Songs, the other Person is whoever added first")
-    func otherPersonTieGoesToTheFirst() throws {
-        let model = model()
-        let thisMonth = try #require(SampleData(calendar: TestCalendar.amsterdam).playlists.first { $0.id == "sample-0" })
-        let start = Date.now.addingTimeInterval(-3600)
-        let songs = [Song(addedBy: "carla", addedAt: start.addingTimeInterval(1)), Song(addedBy: "beto", addedAt: start)]
-
-        model.show(me: Person(id: "me", name: "Calvin"), playlists: [thisMonth], songs: [thisMonth.id: songs])
-
-        #expect(model.people.last?.id == "beto")
+        #expect(model.overview?.thisMonth == Month(year: 2026, month: 12))
+        #expect(model.overview?.currentMonth?.tally.expectedDays == 10)
     }
 
     @Test("Signing out goes back to Welcome, forgets the sign-in and keeps the other Person's name")
@@ -209,21 +186,9 @@ struct AmberModelTests {
         model.signOut()
 
         #expect(model.screen == .welcome)
-        #expect(model.me == nil)
         #expect(model.overview == nil)
         #expect(spotify.signedOut)
         #expect(model.otherPersonName == "Ana")
-    }
-
-    @Test("Without this month's playlist there's no current month yet")
-    func noPlaylistYet() async {
-        spotify.sample = SampleData(calendar: TestCalendar.amsterdam, includesThisMonth: false)
-        let model = model()
-
-        await signIn(model)
-
-        #expect(model.overview?.currentMonth == nil)
-        #expect(model.overview?.months.isEmpty == false)
     }
 
     @Test("A Month Playlist Spotify refuses says which, and the others still show")

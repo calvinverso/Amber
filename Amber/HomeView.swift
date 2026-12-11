@@ -118,7 +118,7 @@ struct HomeView: View {
                 VStack(spacing: 16) { personTiles(current) }
             }
         } else {
-            NoPlaylistTile(example: thisMonthsLabel) {
+            NoPlaylistTile(example: example(for: overview.thisMonth)) {
                 openURL.openSpotify()
             }
         }
@@ -210,9 +210,8 @@ struct HomeView: View {
 
     /// This month's Month Label, as an example of what to name the playlist. Joined with a
     /// non-breaking space so the example never splits across two lines.
-    private var thisMonthsLabel: String {
-        MonthLabel.label(for: Month(containing: .now, calendar: .current))
-            .replacingOccurrences(of: " ", with: "\u{00A0}")
+    private func example(for month: Month) -> String {
+        MonthLabel.label(for: month).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }
 

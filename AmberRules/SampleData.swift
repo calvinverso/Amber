@@ -3,16 +3,19 @@ import Foundation
 /// Made-up playlists and Songs for previews and tests. Built around `now`, so the current
 /// month always looks lived in.
 struct SampleData {
-    let me: Person
+    let me: SpotifyProfile
     let otherPersonID: String
     let playlists: [Playlist]
     /// Songs by playlist ID, the shape Spotify hands them over in.
     let songs: [String: [Song]]
+    /// The moment it's built around.
+    let now: Date
 
     /// `includesThisMonth: false` leaves out this month's playlist, for the "No playlist yet" state.
     init(now: Date = .now, calendar: Calendar = .current, includesThisMonth: Bool = true) {
-        me = Person(id: "sample-me", name: "Calvin")
+        me = SpotifyProfile(id: "sample-me", name: "Calvin", imageURL: nil)
         otherPersonID = "sample-other"
+        self.now = now
         let thisMonth = calendar.dateInterval(of: .month, for: now)?.start ?? now
 
         var playlists = [Playlist(id: "road-trip", name: "Road trip")]
@@ -98,7 +101,7 @@ final class SampleSpotify: Spotify {
     func signOut() {}
 
     func me() async throws -> SpotifyProfile {
-        SpotifyProfile(id: sample.me.id, name: sample.me.name, imageURL: nil)
+        sample.me
     }
 
     func playlists() async throws -> [Playlist] {
@@ -117,8 +120,10 @@ extension AmberModel {
         let sample = SampleData(includesThisMonth: includesThisMonth)
         // Storage of its own, so previews never touch the saved name.
         let model = AmberModel(spotify: SampleSpotify(sample), defaults: UserDefaults(suiteName: "Preview") ?? .standard)
-        model.show(me: sample.me, playlists: sample.playlists, songs: sample.songs)
         model.saveOtherPersonName("Your baby")
+        // The same Overview a fetch would work out, without waiting for one.
+        model.show(SpotifyFetch(me: Person(id: sample.me.id, name: sample.me.name), playlists: sample.playlists,
+                                songs: sample.songs, fetchedAt: sample.now))
         return model
     }
 }
