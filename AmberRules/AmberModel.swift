@@ -42,8 +42,8 @@ final class AmberModel {
         didSet { defaults.set(otherPersonName, forKey: Self.otherPersonNameKey) }
     }
 
-    /// Only the two People add Songs to the Month Playlists, so whoever isn't me is the other
-    /// Person. Empty until they've added one.
+    /// Whoever else added the most Songs; see `otherPersonID(in:me:)`. Empty until they've
+    /// added one.
     private var otherPersonID = ""
     private var isRefreshing = false
     private let spotify: any Spotify
@@ -139,9 +139,20 @@ final class AmberModel {
     /// Shows these playlists and Songs as of now. `songs` maps a playlist's ID to its Songs.
     func show(me: Person, playlists: [Playlist], songs: [String: [Song]]) {
         self.me = me
-        otherPersonID = songs.values.joined().first { $0.addedBy != me.id }?.addedBy ?? ""
+        otherPersonID = Self.otherPersonID(in: Array(songs.values.joined()), me: me.id) ?? ""
         overview = Overview(playlists: playlists, songs: songs, people: people.map(\.id), now: .now,
                             calendar: calendar)
+    }
+
+    /// The other Person is whoever else added the most Songs to the Month Playlists, so someone
+    /// who drops in a Song or two never takes their place. On a tie, whoever added first.
+    private static func otherPersonID(in songs: [Song], me: String) -> String? {
+        let byPerson = Dictionary(grouping: songs.filter { $0.addedBy != me }, by: \.addedBy)
+        return byPerson
+            .map { (id: $0.key, count: $0.value.count, first: $0.value.map(\.addedAt).min() ?? .distantFuture) }
+            // Sorted down to the ID, so the same Songs always give the same other Person.
+            .min { ($1.count, $0.first, $0.id) < ($0.count, $1.first, $1.id) }?
+            .id
     }
 
     /// Keeps the other Person's name: it belongs to this phone, not to the sign-in.

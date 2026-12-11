@@ -175,6 +175,31 @@ struct AmberModelTests {
         #expect(model.overview?.currentMonth?.tally.people.last?.songCount == 0)
     }
 
+    @Test("Someone who drops in a Song doesn't become the other Person, even if they added first")
+    func otherPersonAddedTheMostSongs() throws {
+        let model = model()
+        let thisMonth = try #require(SampleData(calendar: TestCalendar.amsterdam).playlists.first { $0.id == "sample-0" })
+        let start = Date.now.addingTimeInterval(-3600)
+        let songs = [Song(addedBy: "carla", addedAt: start)]
+            + (1...3).map { Song(addedBy: "beto", addedAt: start.addingTimeInterval(Double($0))) }
+
+        model.show(me: Person(id: "me", name: "Calvin"), playlists: [thisMonth], songs: [thisMonth.id: songs])
+
+        #expect(model.people.last?.id == "beto")
+    }
+
+    @Test("When two others added as many Songs, the other Person is whoever added first")
+    func otherPersonTieGoesToTheFirst() throws {
+        let model = model()
+        let thisMonth = try #require(SampleData(calendar: TestCalendar.amsterdam).playlists.first { $0.id == "sample-0" })
+        let start = Date.now.addingTimeInterval(-3600)
+        let songs = [Song(addedBy: "carla", addedAt: start.addingTimeInterval(1)), Song(addedBy: "beto", addedAt: start)]
+
+        model.show(me: Person(id: "me", name: "Calvin"), playlists: [thisMonth], songs: [thisMonth.id: songs])
+
+        #expect(model.people.last?.id == "beto")
+    }
+
     @Test("Signing out goes back to Welcome, forgets the sign-in and keeps the other Person's name")
     func signOutKeepsTheName() async {
         let model = model()
