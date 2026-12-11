@@ -17,28 +17,18 @@ struct SampleData {
 
         var playlists = [Playlist(id: "road-trip", name: "Road trip")]
         var songs: [String: [Song]] = [:]
-        let emojis = ["🔥", "❤️", "🫶🏽", "✨"]
+        let emojis: [Character] = ["🔥", "❤️", "🫶🏽", "✨"]
         // This month, then the three before it, each with its own story.
         for monthsAgo in 0...3 where includesThisMonth || monthsAgo > 0 {
             guard let start = calendar.date(byAdding: .month, value: -monthsAgo, to: thisMonth) else { continue }
             let id = "sample-\(monthsAgo)"
-            let name = Self.monthLabel(for: start, emoji: emojis[monthsAgo], calendar: calendar)
+            let name = MonthLabel.label(for: Month(containing: start, calendar: calendar), emoji: emojis[monthsAgo])
             playlists.append(Playlist(id: id, name: name))
             songs[id] = Self.songs(monthStart: start, monthsAgo: monthsAgo, now: now, calendar: calendar,
                                    me: me.id, other: otherPersonID)
         }
         self.playlists = playlists
         self.songs = songs
-    }
-
-    /// Like `DEC '26🔥`.
-    private static func monthLabel(for date: Date, emoji: String, calendar: Calendar) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        // The month starts are in `calendar`'s time zone; elsewhere they can fall in the month before.
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = "MMM ''yy"
-        return formatter.string(from: date).uppercased() + emoji
     }
 
     /// Fire-themed sample titles, rotated by day. No artwork: Spotify only allows its own,

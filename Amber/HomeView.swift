@@ -211,11 +211,8 @@ struct HomeView: View {
     /// This month's Month Label, as an example of what to name the playlist. Joined with a
     /// non-breaking space so the example never splits across two lines.
     private var thisMonthsLabel: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "MMM ''yy"
-        let label = formatter.string(from: .now).uppercased() + "🔥"
-        return label.replacingOccurrences(of: " ", with: "\u{00A0}")
+        MonthLabel.label(for: Month(containing: .now, calendar: .current))
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }
 
