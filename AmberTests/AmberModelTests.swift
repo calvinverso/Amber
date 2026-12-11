@@ -9,7 +9,7 @@ final class FakeSpotify: Spotify {
     var signInError: (any Error)?
     /// Thrown by every read, like no internet.
     var readError: SpotifyError?
-    /// Playlists whose Songs Spotify refuses (403).
+    /// Playlists whose Songs Spotify refuses.
     var forbiddenPlaylists: Set<String> = []
     private(set) var signedOut = false
 
@@ -40,7 +40,7 @@ final class FakeSpotify: Spotify {
 
     func songs(inPlaylist id: String) async throws -> [Song] {
         try throwReadError()
-        if forbiddenPlaylists.contains(id) { throw SpotifyError.forbidden }
+        if forbiddenPlaylists.contains(id) { throw SpotifyError.playlistRefused }
         return sample.songs[id] ?? []
     }
 
@@ -236,7 +236,7 @@ struct AmberModelTests {
         let model = model()
         await signIn(model)
 
-        spotify.readError = .forbidden
+        spotify.readError = .notAllowed
         await model.refresh()
 
         #expect(model.loadError == .notAllowed)

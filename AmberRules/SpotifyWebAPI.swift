@@ -160,12 +160,12 @@ final class SpotifyWebAPI: Spotify {
     // MARK: Reading
 
     func me() async throws -> SpotifyProfile {
-        let me: ProfileJSON = try await get(endpoint("me"))
+        let me: ProfileJSON = try await get(endpoint("me"), refused: .notAllowed)
         return SpotifyProfile(id: me.id, name: me.display_name ?? "", imageURL: ImageJSON.biggest(me.images))
     }
 
     func playlists() async throws -> [Playlist] {
-        let pages: [PlaylistJSON] = try await allPages(from: endpoint("me/playlists"))
+        let pages: [PlaylistJSON] = try await allPages(from: endpoint("me/playlists"), refused: .notAllowed)
         return pages.map { playlist in
             Playlist(id: playlist.id, name: playlist.name, artworkURL: ImageJSON.biggest(playlist.images),
                      link: playlist.external_urls?.spotify)
@@ -173,7 +173,8 @@ final class SpotifyWebAPI: Spotify {
     }
 
     func songs(inPlaylist id: String) async throws -> [Song] {
-        let entries: [PlaylistEntryJSON] = try await allPages(from: endpoint("playlists/\(id)/items"))
+        let entries: [PlaylistEntryJSON] = try await allPages(from: endpoint("playlists/\(id)/items"),
+                                                              refused: .playlistRefused)
         // Very old entries can lack who added them or when; they can't count for anyone.
         return entries.compactMap { entry in
             guard let addedBy = entry.added_by?.id, let addedAt = entry.added_at else { return nil }
@@ -197,11 +198,11 @@ final class SpotifyWebAPI: Spotify {
         return url
     }
 
-    private func allPages<Item: Decodable>(from url: URL) async throws -> [Item] {
+    private func allPages<Item: Decodable>(from url: URL, refused: SpotifyError) async throws -> [Item] {
         var items: [Item] = []
         var next: URL? = url
         while let page = next {
-            let result: PageJSON<Item> = try await get(page)
+            let result: PageJSON<Item> = try await get(page, refused: refused)
             items += result.items
             next = result.next
         }
@@ -210,7 +211,8 @@ final class SpotifyWebAPI: Spotify {
 
     /// GETs `url` as me. Rate limits wait as long as Spotify asks and try again, quietly; a
     /// token Spotify turns down is refreshed once, and forgotten if it's turned down again.
-    private func get<Result: Decodable>(_ url: URL) async throws -> Result {
+    /// `refused` is what a 403 means for this request.
+    private func get<Result: Decodable>(_ url: URL, refused: SpotifyError) async throws -> Result {
         var refreshed = false
         var rateLimits = 0
         while true {
@@ -234,7 +236,7 @@ final class SpotifyWebAPI: Spotify {
                 signOut()
                 throw SpotifyError.signedOut
             case 403:
-                throw SpotifyError.forbidden
+                throw refused
             case 429 where rateLimits < 5:
                 rateLimits += 1
                 let seconds = http?.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init) ?? 1

@@ -20,10 +20,10 @@ final class AmberModel {
 
     /// Why the last fetch didn't fully work, shown on Home with Try Again.
     enum LoadError: Equatable {
-        /// Spotify refused these Month Playlists (403): I don't collaborate on them yet.
+        /// Spotify refused these Month Playlists: I don't collaborate on them yet.
         case notCollaborator(playlists: [String])
-        /// Spotify refused my profile or playlists (403): my account isn't allowed in the
-        /// Spotify app Amber signs in through.
+        /// Spotify refused my profile or playlists: my account isn't allowed in the Spotify app
+        /// Amber signs in through.
         case notAllowed
         case failed
     }
@@ -116,7 +116,7 @@ final class AmberModel {
                 let id = monthPlaylist.playlist.id
                 do {
                     songs[id] = try await spotify.songs(inPlaylist: id)
-                } catch SpotifyError.forbidden {
+                } catch SpotifyError.playlistRefused {
                     // The other Month Playlists still show; this one counts as empty.
                     refused.append(monthPlaylist.playlist.name)
                 }
@@ -124,7 +124,7 @@ final class AmberModel {
             show(me: Person(id: profile.id, name: profile.name, imageURL: profile.imageURL),
                  playlists: playlists, songs: songs)
             loadError = refused.isEmpty ? nil : .notCollaborator(playlists: refused)
-        } catch SpotifyError.forbidden {
+        } catch SpotifyError.notAllowed {
             loadError = .notAllowed
         } catch SpotifyError.signedOut {
             // Spotify has already forgotten the sign-in.

@@ -227,12 +227,25 @@ struct SpotifyWebAPITests {
         #expect(server.requests.count == 2)
     }
 
-    @Test("Spotify refusing a request (403) says so")
-    func forbidden() async {
+    @Test("Spotify refusing a playlist's Songs (403) says the playlist is refused")
+    func playlistRefused() async {
         let api = api(MemoryTokenStore(fresh))
         server.queue(FakeServer.Reply(status: 403))
-        await #expect(throws: SpotifyError.forbidden) {
+        await #expect(throws: SpotifyError.playlistRefused) {
             _ = try await api.songs(inPlaylist: "a")
+        }
+    }
+
+    @Test("Spotify refusing my profile or playlists (403) says my account isn't allowed")
+    func accountNotAllowed() async {
+        let api = api(MemoryTokenStore(fresh))
+        server.queue(FakeServer.Reply(status: 403))
+        server.queue(FakeServer.Reply(status: 403))
+        await #expect(throws: SpotifyError.notAllowed) {
+            _ = try await api.me()
+        }
+        await #expect(throws: SpotifyError.notAllowed) {
+            _ = try await api.playlists()
         }
     }
 

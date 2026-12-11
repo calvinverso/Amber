@@ -11,10 +11,13 @@ protocol Spotify: AnyObject {
     func signIn(authenticate: (URL) async throws -> URL) async throws
     /// Forgets the saved sign-in.
     func signOut()
+    /// Throws `SpotifyError.notAllowed` when my account can't use the Spotify app.
     func me() async throws -> SpotifyProfile
-    /// Every one of my playlists, all pages.
+    /// Every one of my playlists, all pages. Throws `SpotifyError.notAllowed` when my account
+    /// can't use the Spotify app.
     func playlists() async throws -> [Playlist]
-    /// Every Song in a playlist, all pages.
+    /// Every Song in a playlist, all pages. Throws `SpotifyError.playlistRefused` when I don't
+    /// own the playlist or collaborate on it.
     func songs(inPlaylist id: String) async throws -> [Song]
 }
 
@@ -30,9 +33,11 @@ enum SpotifyError: Error, Equatable {
     /// The saved sign-in is gone or Spotify no longer accepts it, and it's already forgotten:
     /// sign in again.
     case signedOut
-    /// Spotify refused the request (403). For a playlist's Songs: I don't own it or collaborate
-    /// on it. For my profile or playlists: my account isn't allowed in the Spotify app.
-    case forbidden
+    /// Spotify refused my profile or playlists (403): my account isn't allowed in the Spotify
+    /// app Amber signs in through.
+    case notAllowed
+    /// Spotify refused a playlist's Songs (403): I don't own it or collaborate on it.
+    case playlistRefused
     /// Anything else, like no internet or Spotify being down.
     case failed
 }
