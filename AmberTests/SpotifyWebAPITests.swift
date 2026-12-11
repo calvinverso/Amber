@@ -278,6 +278,21 @@ struct SpotifyWebAPITests {
         #expect(store.tokens?.refreshToken == "next")
     }
 
+    @Test("A token Spotify turns down again after refreshing is forgotten")
+    func unauthorizedTwiceSignsOut() async {
+        let store = MemoryTokenStore(fresh)
+        let api = api(store)
+        server.queue(FakeServer.Reply(status: 401))
+        server.queue(#"{"access_token":"renewed","token_type":"Bearer","expires_in":3600}"#)
+        server.queue(FakeServer.Reply(status: 401))
+
+        await #expect(throws: SpotifyError.signedOut) {
+            _ = try await api.me()
+        }
+        #expect(store.tokens == nil)
+        #expect(!api.isSignedIn)
+    }
+
     @Test("When Spotify won't refresh, the sign-in is forgotten")
     func refreshRejected() async {
         let store = MemoryTokenStore(SpotifyTokens(accessToken: "old", refreshToken: "revoked",

@@ -29,19 +29,28 @@ final class FakeSpotify: Spotify {
     }
 
     func me() async throws -> SpotifyProfile {
-        if let readError { throw readError }
+        try throwReadError()
         return SpotifyProfile(id: sample.me.id, name: sample.me.name, imageURL: URL(string: "https://i.scdn.co/me"))
     }
 
     func playlists() async throws -> [Playlist] {
-        if let readError { throw readError }
+        try throwReadError()
         return sample.playlists
     }
 
     func songs(inPlaylist id: String) async throws -> [Song] {
-        if let readError { throw readError }
+        try throwReadError()
         if forbiddenPlaylists.contains(id) { throw SpotifyError.forbidden }
         return sample.songs[id] ?? []
+    }
+
+    /// Like the real one, a sign-in Spotify no longer accepts is forgotten before it says so.
+    private func throwReadError() throws {
+        guard let readError else { return }
+        if readError == .signedOut {
+            isSignedIn = false
+        }
+        throw readError
     }
 }
 
@@ -243,5 +252,6 @@ struct AmberModelTests {
 
         #expect(model.screen == .welcome)
         #expect(model.overview == nil)
+        #expect(!spotify.isSignedIn)
     }
 }

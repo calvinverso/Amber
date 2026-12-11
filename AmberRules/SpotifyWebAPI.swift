@@ -209,7 +209,7 @@ final class SpotifyWebAPI: Spotify {
     }
 
     /// GETs `url` as me. Rate limits wait as long as Spotify asks and try again, quietly; a
-    /// token Spotify turns down is refreshed once.
+    /// token Spotify turns down is refreshed once, and forgotten if it's turned down again.
     private func get<Result: Decodable>(_ url: URL) async throws -> Result {
         var refreshed = false
         var rateLimits = 0
@@ -231,6 +231,7 @@ final class SpotifyWebAPI: Spotify {
                 refreshed = true
                 _ = try await accessToken(forceRefresh: true)
             case 401:
+                signOut()
                 throw SpotifyError.signedOut
             case 403:
                 throw SpotifyError.forbidden

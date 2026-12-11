@@ -127,7 +127,8 @@ final class AmberModel {
         } catch SpotifyError.forbidden {
             loadError = .notAllowed
         } catch SpotifyError.signedOut {
-            signOut()
+            // Spotify has already forgotten the sign-in.
+            showSignedOut()
         } catch is CancellationError {
             // Leave what's showing.
         } catch {
@@ -146,6 +147,10 @@ final class AmberModel {
     /// Keeps the other Person's name: it belongs to this phone, not to the sign-in.
     func signOut() {
         spotify.signOut()
+        showSignedOut()
+    }
+
+    private func showSignedOut() {
         me = nil
         otherPersonID = ""
         overview = nil
