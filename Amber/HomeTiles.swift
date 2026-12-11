@@ -36,16 +36,13 @@ struct CompletionText: View {
 
 /// One Person this month: Today's Song first, then their Songs and how many they're Missing.
 struct PersonTile: View {
-    let name: String
-    /// Their Spotify profile photo; only mine, since Spotify doesn't share the other Person's.
-    var imageURL: URL? = nil
     let tally: PersonTally
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                PersonBadge(name: name, imageURL: imageURL)
-                Text(verbatim: name)
+                PersonBadge(name: tally.person.name, imageURL: tally.person.imageURL)
+                Text(verbatim: tally.person.name)
                     .font(.title3.bold())
             }
             TodaysSongRow(song: tally.todaysSong, extraSongs: tally.extraSongs)

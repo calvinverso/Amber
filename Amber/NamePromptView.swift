@@ -3,14 +3,11 @@ import SwiftUI
 /// Asks for the other Person's name. Spotify no longer shares other people's profiles, so it's
 /// typed once on each phone.
 struct NamePromptView: View {
+    /// Called with the name as typed; `AmberModel` trims it and won't save only spaces.
     let save: (String) -> Void
 
     @State private var name = ""
     @FocusState private var isFieldFocused: Bool
-
-    private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
 
     var body: some View {
         OnboardingScreen {
@@ -49,7 +46,7 @@ struct NamePromptView: View {
                 .autocorrectionDisabled()
                 .submitLabel(.continue)
                 .focused($isFieldFocused)
-                .onSubmit { saveIfNamed() }
+                .onSubmit { save(name) }
                 // The cursor follows the text color; crimson vanishes on the glass.
                 .tint(.primary)
                 .padding()
@@ -61,14 +58,9 @@ struct NamePromptView: View {
 
     private var continueButton: some View {
         AmberActionButton("Continue") {
-            saveIfNamed()
+            save(name)
         }
-        .disabled(trimmedName.isEmpty)
-    }
-
-    private func saveIfNamed() {
-        guard !trimmedName.isEmpty else { return }
-        save(trimmedName)
+        .disabled(!AmberModel.canSave(otherPersonName: name))
     }
 }
 

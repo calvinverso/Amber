@@ -1,15 +1,6 @@
 import Foundation
 import Observation
 
-/// One of the two People as the screens show them.
-struct Person: Hashable, Sendable, Identifiable {
-    /// Their Spotify user ID, which Songs' `addedBy` points to.
-    let id: String
-    let name: String
-    /// Their Spotify profile photo. Only mine: Spotify no longer shares other people's profiles.
-    var imageURL: URL? = nil
-}
-
 /// What the app is showing and the data behind it, read from Spotify. The screens only ever
 /// talk to this.
 @Observable
@@ -60,15 +51,6 @@ final class AmberModel {
         otherPersonName = defaults.string(forKey: Self.otherPersonNameKey) ?? ""
     }
 
-    /// Me first, then the other Person.
-    var people: [Person] {
-        overview?.people ?? []
-    }
-
-    func name(for personID: String) -> String {
-        people.first { $0.id == personID }?.name ?? ""
-    }
-
     /// At launch: straight to Home and a fetch if a sign-in is saved, Welcome otherwise.
     func start() async {
         guard spotify.isSignedIn else { return }
@@ -95,13 +77,26 @@ final class AmberModel {
         screen = otherPersonName.isEmpty ? .namePrompt : .home
     }
 
-    /// Trims `name`, keeps it and goes Home.
-    func saveOtherPersonName(_ name: String) {
-        otherPersonName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// True when `name` is more than spaces, so it can be saved as the other Person's name.
+    static func canSave(otherPersonName name: String) -> Bool {
+        !trimmed(name).isEmpty
+    }
+
+    /// Trims `name`, keeps it and goes Home. A name that's only spaces isn't saved; returns
+    /// whether it was.
+    @discardableResult
+    func saveOtherPersonName(_ name: String) -> Bool {
+        guard Self.canSave(otherPersonName: name) else { return false }
+        otherPersonName = Self.trimmed(name)
         screen = .home
         if let fetch {
             show(fetch)
         }
+        return true
+    }
+
+    private static func trimmed(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// Fetches everything from Spotify again and works the Overview out as of now. On launch,

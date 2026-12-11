@@ -4,7 +4,7 @@ import Testing
 @Suite("Overview")
 struct OverviewTests {
     let calendar = TestCalendar.amsterdam
-    let ana = Person(id: "ana", name: "Ana")
+    let ana = Person(spotifyID: "ana", name: "Ana")
     let now = TestCalendar.amsterdam.date(2026, 12, 10)
 
     let december = Playlist(id: "dec", name: "DEC '26🔥")
@@ -109,8 +109,8 @@ struct OverviewTests {
     func peopleAreMeThenTheOtherPerson() {
         let overview = overview([december], songs: ["dec": songs(by: "beto", on: 1...3, month: 12)])
 
-        #expect(overview.people == [ana, Person(id: "beto", name: "Beto")])
-        #expect(overview.currentMonth?.tally.people.map(\.person) == ["ana", "beto"])
+        #expect(overview.people == [ana, Person(spotifyID: "beto", name: "Beto")])
+        #expect(overview.currentMonth?.tally.people.map(\.person.name) == ["Ana", "Beto"])
     }
 
     @Test("Someone who drops in a Song doesn't become the other Person, even if they added first")
@@ -123,7 +123,7 @@ struct OverviewTests {
             ]
         )
 
-        #expect(overview.people.last?.id == "beto")
+        #expect(overview.people.last?.spotifyID == "beto")
         #expect(overview.currentMonth?.tally.people.map(\.songCount) == [0, 10])
     }
 
@@ -134,14 +134,14 @@ struct OverviewTests {
             songs: ["dec": songs(by: "carla", on: 2...4, month: 12) + songs(by: "beto", on: 1...3, month: 12)]
         )
 
-        #expect(overview.people.last?.id == "beto")
+        #expect(overview.people.last?.spotifyID == "beto")
     }
 
     @Test("Before the other Person adds a Song, they show by their typed name with nothing counted")
     func otherPersonWithoutSongs() {
         let overview = overview([december], songs: ["dec": songs(by: "ana", on: 1...10, month: 12)])
 
-        #expect(overview.people.last == Person(id: "", name: "Beto"))
+        #expect(overview.people.last == Person(spotifyID: nil, name: "Beto"))
         #expect(overview.currentMonth?.tally.people.map(\.songCount) == [10, 0])
         #expect(overview.activity.streak == 0)
     }
@@ -182,7 +182,7 @@ struct SpotifyFetchTests {
         let fetch = try await SpotifyFetch.load(from: spotify, now: now, calendar: calendar)
 
         #expect(Set(spotify.songRequests) == ["sample-0", "sample-1", "sample-2", "sample-3"])
-        #expect(fetch.me == Person(id: "sample-me", name: "Calvin", imageURL: URL(string: "https://i.scdn.co/me")))
+        #expect(fetch.me == Person(spotifyID: "sample-me", name: "Calvin", imageURL: URL(string: "https://i.scdn.co/me")))
         #expect(fetch.fetchedAt == now)
     }
 

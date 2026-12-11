@@ -4,6 +4,8 @@ import Testing
 @Suite("Activity")
 struct ActivityTests {
     let calendar = TestCalendar.amsterdam
+    let ana = Person(spotifyID: "ana", name: "Ana")
+    let beto = Person(spotifyID: "beto", name: "Beto")
 
     /// A day in December 2026 unless `month` or `year` say otherwise.
     func date(_ day: Int, hour: Int = 12, minute: Int = 0, month: Int = 12, year: Int = 2026) -> Date {
@@ -19,7 +21,7 @@ struct ActivityTests {
     func todayDoesntBreakStreakYet() {
         let activity = Activity(
             songs: songs(by: "ana", on: 1...9) + songs(by: "beto", on: 1...9),
-            people: ["ana", "beto"], now: date(10, hour: 9), calendar: calendar
+            people: [ana, beto], now: date(10, hour: 9), calendar: calendar
         )
 
         #expect(activity.streak == 9)
@@ -29,7 +31,7 @@ struct ActivityTests {
     func todayCountsOnceBothAdded() {
         let activity = Activity(
             songs: songs(by: "ana", on: 1...10) + songs(by: "beto", on: 1...10),
-            people: ["ana", "beto"], now: date(10, hour: 20), calendar: calendar
+            people: [ana, beto], now: date(10, hour: 20), calendar: calendar
         )
 
         #expect(activity.streak == 10)
@@ -39,7 +41,7 @@ struct ActivityTests {
     func oneMissedDayBreaksStreak() {
         let activity = Activity(
             songs: songs(by: "ana", on: 1...9) + songs(by: "beto", on: [1, 2, 3, 4, 5, 7, 8, 9]),
-            people: ["ana", "beto"], now: date(10, hour: 9), calendar: calendar
+            people: [ana, beto], now: date(10, hour: 9), calendar: calendar
         )
 
         #expect(activity.streak == 3)
@@ -50,7 +52,7 @@ struct ActivityTests {
         let november = songs(by: "ana", on: 25...30, month: 11) + songs(by: "beto", on: 25...30, month: 11)
         let activity = Activity(
             songs: november + songs(by: "ana", on: 1...3) + songs(by: "beto", on: 1...3),
-            people: ["ana", "beto"], now: date(4, hour: 9), calendar: calendar
+            people: [ana, beto], now: date(4, hour: 9), calendar: calendar
         )
 
         #expect(activity.streak == 9)
@@ -64,7 +66,7 @@ struct ActivityTests {
                 Song(addedBy: "beto", addedAt: date(6, hour: 23)),
                 Song(addedBy: "beto", addedAt: date(28, month: 11)),
             ],
-            people: ["ana", "beto"], now: date(10, hour: 9), calendar: calendar
+            people: [ana, beto], now: date(10, hour: 9), calendar: calendar
         )
 
         #expect(activity.people.map(\.daysSince) == [0, 4])
@@ -74,7 +76,7 @@ struct ActivityTests {
     func longestStreakOutlastsABrokenOne() {
         let activity = Activity(
             songs: songs(by: "ana", on: 1...9) + songs(by: "beto", on: [1, 2, 3, 4, 5, 7, 8, 9]),
-            people: ["ana", "beto"], now: date(10, hour: 9), calendar: calendar
+            people: [ana, beto], now: date(10, hour: 9), calendar: calendar
         )
 
         #expect(activity.streak == 3)
@@ -86,7 +88,7 @@ struct ActivityTests {
         let november = songs(by: "ana", on: 25...30, month: 11) + songs(by: "beto", on: 25...30, month: 11)
         let activity = Activity(
             songs: november + songs(by: "ana", on: 1...3) + songs(by: "beto", on: 1...3),
-            people: ["ana", "beto"], now: date(4, hour: 9), calendar: calendar
+            people: [ana, beto], now: date(4, hour: 9), calendar: calendar
         )
 
         #expect(activity.longestStreak == 9)
@@ -96,7 +98,7 @@ struct ActivityTests {
     func neverAddedHasNoDaysSince() {
         let activity = Activity(
             songs: songs(by: "ana", on: 1...3),
-            people: ["ana", "beto"], now: date(4, hour: 9), calendar: calendar
+            people: [ana, beto], now: date(4, hour: 9), calendar: calendar
         )
 
         #expect(activity.people.map(\.daysSince) == [1, nil])

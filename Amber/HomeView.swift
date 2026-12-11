@@ -136,8 +136,7 @@ struct HomeView: View {
     @ViewBuilder
     private func personTiles(_ current: MonthSummary) -> some View {
         ForEach(current.tally.people, id: \.person) { tally in
-            PersonTile(name: model.name(for: tally.person),
-                       imageURL: model.people.first { $0.id == tally.person }?.imageURL, tally: tally)
+            PersonTile(tally: tally)
                 .opensInSpotify(tally.todaysSong?.link)
         }
     }
@@ -187,10 +186,8 @@ struct HomeView: View {
     private func pastPlaylists(_ overview: Overview) -> some View {
         // Tapping the tile zooms it open into the full grid; back shrinks the grid into it.
         NavigationLink {
-            PastPlaylistsView(months: overview.months, currentMonthID: overview.currentMonth?.id) { id in
-                model.name(for: id)
-            }
-            .navigationTransition(.zoom(sourceID: Self.pastPlaylistsZoomID, in: zoom))
+            PastPlaylistsView(months: overview.months, currentMonthID: overview.currentMonth?.id)
+                .navigationTransition(.zoom(sourceID: Self.pastPlaylistsZoomID, in: zoom))
         } label: {
             // The heading is part of the link, so its chevron opens the grid too.
             VStack(alignment: .leading, spacing: 16) {

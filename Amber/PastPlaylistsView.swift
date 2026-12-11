@@ -5,7 +5,6 @@ struct PastPlaylistsView: View {
     let months: [MonthSummary]
     /// This month's Month Playlist, labeled so it doesn't read as a past one.
     let currentMonthID: MonthSummary.ID?
-    let name: (String) -> String
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -23,7 +22,7 @@ struct PastPlaylistsView: View {
             VStack(spacing: 16) {
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(months) { month in
-                        MonthCell(month: month, isCurrent: month.id == currentMonthID, name: name)
+                        MonthCell(month: month, isCurrent: month.id == currentMonthID)
                             .opensInSpotify(month.monthPlaylist.playlist.link)
                     }
                 }
@@ -43,7 +42,6 @@ struct PastPlaylistsView: View {
 private struct MonthCell: View {
     let month: MonthSummary
     let isCurrent: Bool
-    let name: (String) -> String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -66,12 +64,12 @@ private struct MonthCell: View {
                 // neither word breaks in the middle.
                 ViewThatFits(in: .horizontal) {
                     HStack {
-                        Text(verbatim: name(person.person))
+                        Text(verbatim: person.person.name)
                         Spacer()
                         result(of: person)
                     }
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: name(person.person))
+                        Text(verbatim: person.person.name)
                         result(of: person)
                     }
                 }
@@ -113,8 +111,6 @@ private struct MonthCell: View {
     let model = AmberModel.preview()
     return NavigationStack {
         PastPlaylistsView(months: model.overview?.months ?? [],
-                          currentMonthID: model.overview?.currentMonth?.id) { id in
-            model.name(for: id)
-        }
+                          currentMonthID: model.overview?.currentMonth?.id)
     }
 }

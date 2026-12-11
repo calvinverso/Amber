@@ -23,9 +23,23 @@ struct Song: Hashable, Sendable {
     }
 }
 
+/// One of the two People, as the screens show them.
+struct Person: Hashable, Sendable {
+    /// Their Spotify user ID, which Songs' `addedBy` points to. `nil` for the other Person until
+    /// they've added a Song: Spotify only says who they are through their Songs.
+    let spotifyID: String?
+    let name: String
+    /// Their Spotify profile photo. Only mine: Spotify no longer shares other people's profiles.
+    var imageURL: URL? = nil
+
+    func added(_ song: Song) -> Bool {
+        song.addedBy == spotifyID
+    }
+}
+
 /// How one Person is doing in a Month Playlist.
 struct PersonTally: Hashable, Sendable {
-    let person: String
+    let person: Person
     let songCount: Int
     let missing: Int
     /// The Song this Person added most recently today, if any.
@@ -42,11 +56,11 @@ struct MonthTally: Hashable, Sendable {
     let completion: Double
 
     /// Tallies `songs` for `month` as of `now`. Songs added by anyone other than `people` are ignored.
-    init(songs: [Song], month: Month, people: [String], now: Date, calendar: Calendar) {
+    init(songs: [Song], month: Month, people: [Person], now: Date, calendar: Calendar) {
         let expectedDays = Self.expectedDays(in: month, now: now, calendar: calendar)
         self.expectedDays = expectedDays
         self.people = people.map { person in
-            let theirs = songs.filter { $0.addedBy == person }
+            let theirs = songs.filter(person.added)
             let today = theirs.filter { calendar.isDate($0.addedAt, inSameDayAs: now) }
             return PersonTally(person: person, songCount: theirs.count, missing: max(0, expectedDays - theirs.count),
                                todaysSong: today.max { $0.addedAt < $1.addedAt },

@@ -22,7 +22,9 @@ struct ContentView: View {
                     Task { await signIn() }
                 }
             case .namePrompt:
-                NamePromptView(save: model.saveOtherPersonName)
+                NamePromptView { name in
+                    model.saveOtherPersonName(name)
+                }
             case .home:
                 HomeView(model: model)
             }

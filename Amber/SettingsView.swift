@@ -14,10 +14,6 @@ struct SettingsView: View {
         _name = State(initialValue: model.otherPersonName)
     }
 
-    private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
     var body: some View {
         NavigationStack {
             Form {
@@ -61,16 +57,16 @@ struct SettingsView: View {
                     Button(role: .confirm) {
                         saveIfNamed()
                     }
-                    .disabled(trimmedName.isEmpty)
+                    .disabled(!AmberModel.canSave(otherPersonName: name))
                 }
             }
         }
     }
 
     private func saveIfNamed() {
-        guard !trimmedName.isEmpty else { return }
-        model.saveOtherPersonName(trimmedName)
-        dismiss()
+        if model.saveOtherPersonName(name) {
+            dismiss()
+        }
     }
 }
 

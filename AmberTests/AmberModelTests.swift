@@ -155,6 +155,17 @@ struct AmberModelTests {
         #expect(self.model().otherPersonName == "Ana")
     }
 
+    @Test("A name that's only spaces isn't saved")
+    func blankNameIsNotSaved() async {
+        let model = model()
+        await signIn(model)
+
+        #expect(!AmberModel.canSave(otherPersonName: " \n"))
+        #expect(!model.saveOtherPersonName(" \n"))
+        #expect(model.screen == .namePrompt)
+        #expect(model.otherPersonName.isEmpty)
+    }
+
     @Test("A new name shows on Home straight away, without fetching again")
     func renameShowsStraightAway() async {
         let model = model()
@@ -165,6 +176,7 @@ struct AmberModelTests {
         model.saveOtherPersonName("Bea")
 
         #expect(model.overview?.people.map(\.name) == ["Calvin", "Bea"])
+        #expect(model.overview?.currentMonth?.tally.people.map(\.person.name) == ["Calvin", "Bea"])
         #expect(spotify.songRequests.count == requests)
     }
 

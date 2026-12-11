@@ -43,7 +43,7 @@ struct SpotifyFetch: Hashable, Sendable {
                 refused.append(monthPlaylist.playlist.name)
             }
         }
-        return SpotifyFetch(me: Person(id: profile.id, name: profile.name, imageURL: profile.imageURL),
+        return SpotifyFetch(me: Person(spotifyID: profile.id, name: profile.name, imageURL: profile.imageURL),
                             playlists: playlists, songs: songs, refused: refused, fetchedAt: now)
     }
 }
@@ -84,28 +84,26 @@ struct Overview: Hashable, Sendable {
         let now = fetch.fetchedAt
         let monthPlaylists = MonthPlaylist.all(in: fetch.playlists, now: now, calendar: calendar)
         let monthSongs = monthPlaylists.flatMap { fetch.songs[$0.playlist.id] ?? [] }
-        // Empty until the other Person has added a Song.
-        let otherPerson = Person(id: Self.otherPersonID(in: monthSongs, me: fetch.me) ?? "", name: otherPersonName)
+        let otherPerson = Person(spotifyID: Self.otherPersonID(in: monthSongs, me: fetch.me), name: otherPersonName)
         let people = [fetch.me, otherPerson]
-        let peopleIDs = people.map(\.id)
 
         self.people = people
         months = monthPlaylists.map { monthPlaylist in
             MonthSummary(monthPlaylist: monthPlaylist,
                          tally: MonthTally(songs: fetch.songs[monthPlaylist.playlist.id] ?? [], month: monthPlaylist.month,
-                                           people: peopleIDs, now: now, calendar: calendar))
+                                           people: people, now: now, calendar: calendar))
         }
         let thisMonth = Month(containing: now, calendar: calendar)
         self.thisMonth = thisMonth
         currentMonth = months.first { $0.monthPlaylist.month == thisMonth }
-        activity = Activity(songs: monthSongs, people: peopleIDs, now: now, calendar: calendar)
+        activity = Activity(songs: monthSongs, people: people, now: now, calendar: calendar)
         refused = fetch.refused
     }
 
     /// The other Person is whoever else added the most Songs to the Month Playlists, so someone
     /// who drops in a Song or two never takes their place. On a tie, whoever added first.
     private static func otherPersonID(in songs: [Song], me: Person) -> String? {
-        let byPerson = Dictionary(grouping: songs.filter { $0.addedBy != me.id }, by: \.addedBy)
+        let byPerson = Dictionary(grouping: songs.filter { !me.added($0) }, by: \.addedBy)
         return byPerson
             .map { (id: $0.key, count: $0.value.count, first: $0.value.map(\.addedAt).min() ?? .distantFuture) }
             // Sorted down to the ID, so the same Songs always give the same other Person.
