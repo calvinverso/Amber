@@ -122,7 +122,7 @@ extension AmberModel {
         let model = AmberModel(spotify: SampleSpotify(sample), defaults: UserDefaults(suiteName: "Preview") ?? .standard)
         model.saveOtherPersonName("Your baby")
         // The same Overview a fetch would work out, without waiting for one.
-        model.show(SpotifyFetch(me: Person(spotifyID: sample.me.id, name: sample.me.name), playlists: sample.playlists,
+        model.show(SpotifyFetch(me: Person(sample.me), playlists: sample.playlists,
                                 songs: sample.songs, fetchedAt: sample.now))
         return model
     }

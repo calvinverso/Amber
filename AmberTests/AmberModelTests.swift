@@ -204,14 +204,14 @@ struct AmberModelTests {
     }
 
     @Test("A Month Playlist Spotify refuses says which, and the others still show")
-    func notCollaborator() async {
+    func refusedPlaylist() async throws {
         spotify.forbiddenPlaylists = ["sample-1"]
-        let name = spotify.sample.playlists.first { $0.id == "sample-1" }?.name ?? ""
+        let refused = try #require(spotify.sample.playlists.first { $0.id == "sample-1" })
         let model = model()
 
         await signIn(model)
 
-        #expect(model.loadError == .notCollaborator(playlists: [name]))
+        #expect(model.loadError == .refused(playlists: [refused]))
         #expect(model.overview?.currentMonth?.tally.people.first?.songCount ?? 0 > 0)
     }
 

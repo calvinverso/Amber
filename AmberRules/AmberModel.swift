@@ -11,8 +11,8 @@ final class AmberModel {
 
     /// Why the last fetch didn't fully work, shown on Home with Try Again.
     enum LoadError: Equatable {
-        /// Spotify refused these Month Playlists: I don't collaborate on them yet.
-        case notCollaborator(playlists: [String])
+        /// Spotify refused these Month Playlists: I'm not invited to them yet.
+        case refused(playlists: [Playlist])
         /// Spotify refused my profile or playlists: my account isn't allowed in the Spotify app
         /// Amber signs in through.
         case notAllowed
@@ -33,7 +33,7 @@ final class AmberModel {
     }
 
     /// The last fetch, kept so a new name shows without fetching again.
-    private var fetch: SpotifyFetch?
+    private var lastFetch: SpotifyFetch?
     private var isRefreshing = false
     private let spotify: any Spotify
     private let defaults: UserDefaults
@@ -89,8 +89,8 @@ final class AmberModel {
         guard Self.canSave(otherPersonName: name) else { return false }
         otherPersonName = Self.trimmed(name)
         screen = .home
-        if let fetch {
-            show(fetch)
+        if let lastFetch {
+            show(lastFetch)
         }
         return true
     }
@@ -108,7 +108,7 @@ final class AmberModel {
         do {
             let fetch = try await SpotifyFetch.load(from: spotify, now: now(), calendar: calendar)
             show(fetch)
-            loadError = fetch.refused.isEmpty ? nil : .notCollaborator(playlists: fetch.refused)
+            loadError = fetch.refused.isEmpty ? nil : .refused(playlists: fetch.refused)
         } catch SpotifyError.notAllowed {
             loadError = .notAllowed
         } catch SpotifyError.signedOut {
@@ -123,7 +123,7 @@ final class AmberModel {
 
     /// Works the Overview out from `fetch`, with the other Person's name as it is now.
     func show(_ fetch: SpotifyFetch) {
-        self.fetch = fetch
+        lastFetch = fetch
         overview = Overview(fetch, otherPersonName: otherPersonName, calendar: calendar)
     }
 
@@ -134,7 +134,7 @@ final class AmberModel {
     }
 
     private func showSignedOut() {
-        fetch = nil
+        lastFetch = nil
         overview = nil
         loadError = nil
         screen = .welcome

@@ -8,46 +8,6 @@ struct MonthSummary: Hashable, Sendable, Identifiable {
     var id: String { monthPlaylist.playlist.id }
 }
 
-/// Everything Home needs from Spotify, read at one moment. Worked out into an Overview, which
-/// can be worked out again from it, like when the other Person is renamed, without fetching.
-struct SpotifyFetch: Hashable, Sendable {
-    let me: Person
-    let playlists: [Playlist]
-    /// Songs by playlist ID, only the Month Playlists'.
-    let songs: [String: [Song]]
-    /// The names of the Month Playlists Spotify refused; they count as empty.
-    let refused: [String]
-    /// The moment it was read, and what "now" means for the Overview worked out from it.
-    let fetchedAt: Date
-
-    init(me: Person, playlists: [Playlist], songs: [String: [Song]], refused: [String] = [], fetchedAt: Date) {
-        self.me = me
-        self.playlists = playlists
-        self.songs = songs
-        self.refused = refused
-        self.fetchedAt = fetchedAt
-    }
-
-    /// Reads my profile, my playlists and the Month Playlists' Songs as of `now`. A Month
-    /// Playlist Spotify refuses doesn't stop the rest; anything else does, and throws.
-    static func load(from spotify: any Spotify, now: Date, calendar: Calendar) async throws -> SpotifyFetch {
-        let profile = try await spotify.me()
-        let playlists = try await spotify.playlists()
-        var songs: [String: [Song]] = [:]
-        var refused: [String] = []
-        for monthPlaylist in MonthPlaylist.all(in: playlists, now: now, calendar: calendar) {
-            let id = monthPlaylist.playlist.id
-            do {
-                songs[id] = try await spotify.songs(inPlaylist: id)
-            } catch SpotifyError.playlistRefused {
-                refused.append(monthPlaylist.playlist.name)
-            }
-        }
-        return SpotifyFetch(me: Person(spotifyID: profile.id, name: profile.name, imageURL: profile.imageURL),
-                            playlists: playlists, songs: songs, refused: refused, fetchedAt: now)
-    }
-}
-
 /// Everything Home shows, worked out from one `SpotifyFetch`.
 struct Overview: Hashable, Sendable {
     /// Me first, then the other Person.
@@ -60,8 +20,8 @@ struct Overview: Hashable, Sendable {
     let currentMonth: MonthSummary?
     /// The Streak and Days Since, from the Songs in every Month Playlist.
     let activity: Activity
-    /// The names of the Month Playlists Spotify refused; they count as empty.
-    let refused: [String]
+    /// See `SpotifyFetch.refused`.
+    let refused: [Playlist]
 
     /// Every Month Playlist except this month's, newest first.
     var pastMonths: [MonthSummary] {
@@ -83,14 +43,14 @@ struct Overview: Hashable, Sendable {
     init(_ fetch: SpotifyFetch, otherPersonName: String, calendar: Calendar) {
         let now = fetch.fetchedAt
         let monthPlaylists = MonthPlaylist.all(in: fetch.playlists, now: now, calendar: calendar)
-        let monthSongs = monthPlaylists.flatMap { fetch.songs[$0.playlist.id] ?? [] }
+        let monthSongs = monthPlaylists.flatMap(fetch.songs(in:))
         let otherPerson = Person(spotifyID: Self.otherPersonID(in: monthSongs, me: fetch.me), name: otherPersonName)
         let people = [fetch.me, otherPerson]
 
         self.people = people
         months = monthPlaylists.map { monthPlaylist in
             MonthSummary(monthPlaylist: monthPlaylist,
-                         tally: MonthTally(songs: fetch.songs[monthPlaylist.playlist.id] ?? [], month: monthPlaylist.month,
+                         tally: MonthTally(songs: fetch.songs(in: monthPlaylist), month: monthPlaylist.month,
                                            people: people, now: now, calendar: calendar))
         }
         let thisMonth = Month(containing: now, calendar: calendar)
@@ -106,7 +66,9 @@ struct Overview: Hashable, Sendable {
         let byPerson = Dictionary(grouping: songs.filter { !me.added($0) }, by: \.addedBy)
         return byPerson
             .map { (id: $0.key, count: $0.value.count, first: $0.value.map(\.addedAt).min() ?? .distantFuture) }
-            // Sorted down to the ID, so the same Songs always give the same other Person.
+            // `min` keeps whoever ranks first. The counts are compared the other way round
+            // ($1 before $0), so more Songs ranks first; then the earliest first Song, then the
+            // ID, so the same Songs always give the same other Person.
             .min { ($1.count, $0.first, $0.id) < ($0.count, $1.first, $1.id) }?
             .id
     }

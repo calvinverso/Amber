@@ -17,7 +17,7 @@ struct OverviewTests {
     }
 
     /// The Overview for Ana, with the other Person typed in as Beto.
-    func overview(_ playlists: [Playlist], songs: [String: [Song]], refused: [String] = [],
+    func overview(_ playlists: [Playlist], songs: [String: [Song]], refused: [Playlist] = [],
                   at moment: Date? = nil) -> Overview {
         Overview(SpotifyFetch(me: ana, playlists: playlists, songs: songs, refused: refused, fetchedAt: moment ?? now),
                  otherPersonName: "Beto", calendar: calendar)
@@ -162,9 +162,9 @@ struct OverviewTests {
 
     @Test("The Month Playlists Spotify refused come along")
     func refusedComeAlong() {
-        let overview = overview([december], songs: [:], refused: ["DEC '26🔥"])
+        let overview = overview([december], songs: [:], refused: [december])
 
-        #expect(overview.refused == ["DEC '26🔥"])
+        #expect(overview.refused == [december])
     }
 }
 
@@ -186,15 +186,15 @@ struct SpotifyFetchTests {
         #expect(fetch.fetchedAt == now)
     }
 
-    @Test("A refused Month Playlist is named, counts as empty, and the others still load")
+    @Test("A refused Month Playlist is kept aside, counts as empty, and the others still load")
     func refusedPlaylist() async throws {
         let spotify = FakeSpotify(sample: SampleData(now: now, calendar: calendar), isSignedIn: true)
         spotify.forbiddenPlaylists = ["sample-1"]
-        let name = spotify.sample.playlists.first { $0.id == "sample-1" }?.name ?? ""
+        let refused = try #require(spotify.sample.playlists.first { $0.id == "sample-1" })
 
         let fetch = try await SpotifyFetch.load(from: spotify, now: now, calendar: calendar)
 
-        #expect(fetch.refused == [name])
+        #expect(fetch.refused == [refused])
         #expect(fetch.songs["sample-1"] == nil)
         #expect(fetch.songs["sample-0"]?.isEmpty == false)
     }

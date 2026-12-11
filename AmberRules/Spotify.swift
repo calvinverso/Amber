@@ -41,3 +41,47 @@ enum SpotifyError: Error, Equatable {
     /// Anything else, like no internet or Spotify being down.
     case failed
 }
+
+/// Everything Home needs from Spotify, read at one moment. Worked out into an Overview, which
+/// can be worked out again from it, like when the other Person is renamed, without fetching.
+struct SpotifyFetch: Hashable, Sendable {
+    let me: Person
+    let playlists: [Playlist]
+    /// Songs by playlist ID, only the Month Playlists'.
+    let songs: [String: [Song]]
+    /// The Month Playlists Spotify refused; they count as empty.
+    let refused: [Playlist]
+    /// The moment it was read, and what "now" means for the Overview worked out from it.
+    let fetchedAt: Date
+
+    init(me: Person, playlists: [Playlist], songs: [String: [Song]], refused: [Playlist] = [], fetchedAt: Date) {
+        self.me = me
+        self.playlists = playlists
+        self.songs = songs
+        self.refused = refused
+        self.fetchedAt = fetchedAt
+    }
+
+    /// A Month Playlist's Songs; none if they weren't fetched.
+    func songs(in monthPlaylist: MonthPlaylist) -> [Song] {
+        songs[monthPlaylist.playlist.id] ?? []
+    }
+
+    /// Reads my profile, my playlists and the Month Playlists' Songs as of `now`. A Month
+    /// Playlist Spotify refuses doesn't stop the rest; anything else does, and throws.
+    static func load(from spotify: any Spotify, now: Date, calendar: Calendar) async throws -> SpotifyFetch {
+        let profile = try await spotify.me()
+        let playlists = try await spotify.playlists()
+        var songs: [String: [Song]] = [:]
+        var refused: [Playlist] = []
+        for monthPlaylist in MonthPlaylist.all(in: playlists, now: now, calendar: calendar) {
+            let id = monthPlaylist.playlist.id
+            do {
+                songs[id] = try await spotify.songs(inPlaylist: id)
+            } catch SpotifyError.playlistRefused {
+                refused.append(monthPlaylist.playlist)
+            }
+        }
+        return SpotifyFetch(me: Person(profile), playlists: playlists, songs: songs, refused: refused, fetchedAt: now)
+    }
+}
